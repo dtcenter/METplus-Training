@@ -7,80 +7,13 @@ Session 1: Grid-to-Grid
 
 **METplus Practical Session 1**
 
-
 During the first METplus practical session, you will run the tools indicated below:
 
 .. image:: figure/Practical_Session_1.png
    :alt: MET tools used in practical session 1
    :align: center
 
-During this practical session, please work on the **Session 1** exercises. 
-
-You may navigate through this tutorial by using the menu navigation on the left sidebar.
-
-**Tutorial Format**
-
-Throughout this tutorial, code blocks with a white background should be
-copied from your browser (or with the copy button in the upper right corner
-of the block) and pasted on the command line, e.g.:
-
-.. code-block:: text
-
-  echo "Let's Get Started"
-
-.. important::
-
-  Text in **GREEN boxes** contains important information, expert hints or 
-  helpful links. Please read carefully.
-
-.. admonition:: Sample Output
-	   
-  Text in **PURPLE boxes** titled Sample Output is output from a command
-  or log file.
-
-.. admonition:: File Contents
-
-  Text in **PURPLE boxes** titled File Contents is the contents of a file,
-  such as configuration settings to review or edit. These boxes also have a
-  copy button for pasting settings into a file.
- 
-  
-**Tutorial Tips**
-
-.. important::
-
-  **Please read the instructions carefully!**
-  In some cases there are two sets of instructions where only one 
-  set of copyable instructions should be executed (i.e. bash vs. csh). 
-  Ignoring the information and simply copy/pasting the command line 
-  instructions may result in unintended consequences.
-
-.. note::  
-
-  Instructions in this tutorial use **vi** to open and edit files. 
-  If you prefer to use a different file editor, feel free to substitute 
-  it whenever you see **vi**.
-
-.. note::
-   
-  Instructions in this tutorial use **okular** to view pdf, ps, and png files. 
-  If you prefer to use a different file viewer, feel free to substitute it 
-  whenever you see **okular**.
-
-.. note::
-   
-  If you are running the tutorial inside Docker, you will not have access 
-  to the visualization tools described in this tutorial (such as okular, ncview, etc.) 
-  inside the Docker container. To run these commands, you will have to mount the 
-  output directory inside Docker to your local computer file system and run these tools from there.
-
-.. important::
-
-  If you discover any typos, error in the run commands, incorrect output listed, 
-  or any other issues while completing the tutorial, you are encouraged to submit
-  your findings to the METplus team in a 
-  `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_. 
-  Be sure to provide what session and specific page you encountered the issue on.
+During this practical session, please work on the **Session 1** exercises.
 
 MET Tool: PCP-Combine
 ---------------------
@@ -101,8 +34,8 @@ accumulated field values, most commonly precipitation, from several gridded data
 files into a single NetCDF file containing the desired accumulation period. 
 Its NetCDF output may be used as input to the MET statistics tools. PCP-Combine 
 may be configured to combine any gridded data field you'd like. However, all gridded 
-data files being combined must have already been placed on a common grid. The copygb 
-utility is recommended for re-gridding GRIB files. In addition, the PCP-Combine 
+data files being combined must have already been placed on a common grid. The MET Regrid-Data-Plane 
+tool is recommended for re-gridding gridded data files. In addition, the PCP-Combine 
 tool will only sum model files with the same initialization time unless it is 
 configured to ignore the initialization time.
 
@@ -158,14 +91,14 @@ Run Sum Command
 
 Since PCP-Combine performs a simple operation and reformatting step, no configuration file is needed.
 
-1. Start by making an output directory for PCP-Combine and changing directories:
+Start by making an output directory for PCP-Combine and changing directories:
 
 .. code-block:: text
 
   mkdir -p ${METPLUS_TUTORIAL_DIR}/output/met_output/pcp_combine
   cd ${METPLUS_TUTORIAL_DIR}/output/met_output/pcp_combine
 
-2. Now let's run PCP-Combine twice using some sample data that's included with the MET tarball:
+Now let's run PCP-Combine twice using some sample data that's included with the MET tarball:
 
 .. code-block:: text
 
@@ -221,7 +154,7 @@ The accumulation interval is 12 hours for both the forecast
 (3-hourly * 4 files = 12 hours) and the observation (1-hourly * 12 files = 12 hours).
 
 Note, if ncview is not found when you run it on your system, you may need to load it first.  
-For example, on hera, you can use this command:
+For example, on Ursa, you can use this command:
 
 .. code-block:: text
 
@@ -265,7 +198,7 @@ also rotating it to appear the right way:
   sample_fcst_12L_2005080712V_12A.png
   display sample_fcst_12L_2005080712V_12A.png
 
-Next try re-running the command list above, but add the **convert(x)=x/25.4;**
+Next try re-running the plot_data_plane command above, but add the **convert(x)=x/25.4;**
 function to the config string (*Hint: after the level setting and ; but before 
 the last closing tick*) to change units from millimeters to inches. 
 What happened to the values in the colorbar?
@@ -300,8 +233,8 @@ to process. The following command adds together 3-hourly precipitation from
 
 By default, PCP-Combine looks for accumulated precipitation, and the **03** 
 tells it to look for 3-hourly accumulations. However, that **03** string can be replaced 
-with a configuration string describing the data to be processed, which doesn't have to 
-be accumulated precipitation. The configuration string should be enclosed in single quotes. 
+with a :ref:`field string <field_str>` describing the data to be processed, which doesn't have to 
+be accumulated precipitation. The field string should be enclosed in single quotes. 
 Below, we add together the U and V components of 10-meter wind from the same input file. 
 You would not typically want to do this, but this demonstrates the functionality. 
 We also use the **-name** command line option to define a descriptive output NetCDF 
@@ -375,8 +308,9 @@ the output NetCDF file. Run ncview to visualize this output:
 
   ncview derive_min_max_mean_stdev_WINDS.nc &
 
-This output file contains 8 variables: 2 input fields * 4 metrics. 
-Note the output variable names the tool chose.  
+This output file contains 8 variables: 2 input fields * 4 metrics.
+Note the output variable is named automatically using the pattern **field_level_metric**,
+for example **UGRD_Z10_stdev**.
 You can still override those names using the **-name** command line argument, 
 but you would have to specify a comma-separated list of 8 names, one for each output variable.
 
@@ -390,19 +324,17 @@ MET Tool: Plot-Data-Plane
 
 Whenever getting started with new gridded datasets in MET, users are strongly encouraged to first run the Plot-Data-Plane tool to visualize the data. Doing so confirms that MET can read the input file, extract the desired data, and geolocate and orient it correctly. It is particularly useful in testing the configuration string needed to extract the data from the input file.
 
-.. important::
+.. note::
 
   In MET, the terminology **Data-Plane** means a 2-dimensional field of gridded data.
 
 **Plot-Data-Plane Functionality**
 
-The Plot-Data-Plane tool reads a single 2-dimensional field of gridded data from the specified input file and writes a PostScript output file containing a spatial plot of the data. It plots the data using a configurable color table that is automatically rescaled to the range of values found by default. The `ImageMagick convert <https://imagemagick.org/script/convert.php>`_ utility is recommended for converting the PostScript output file to other image file formats, if needed.
+The Plot-Data-Plane tool reads a single 2-dimensional field of gridded data from the specified input file and writes a PostScript output file containing a spatial plot of the data. It plots the data using a configurable color table that is automatically rescaled to the range of values found by default. The `ImageMagick magick <https://imagemagick.org/magick>`_ utility is recommended for converting the PostScript output file to other image file formats, if needed.
 
 **Plot-Data-Plane Usage**
 
 View the usage statement for Plot-Data-Plane by simply typing the following:
-
-
 
 .. code-block:: text
 
@@ -417,18 +349,16 @@ View the usage statement for Plot-Data-Plane by simply typing the following:
      - **Output PostScript file to be written**
    * - **field_string**
      - **String defining the data to be plotted**
-   * - [-color_table name]
+   * - [-color_table color_table name]
      - Overrides the default color table (optional)
    * - [-plot_range min max]
      - Specifies the range of data to be plotted (optional)
-   * - [-title string]
+   * - [-title title string]
      - Specifies the plot title string (optional)
    * - [-log file]
      - Outputs log messages to the specified file
    * - [-v level]
      - Level of logging
-
-
 
 .. _field_str:
 
@@ -445,7 +375,7 @@ In general, the **name** and **level** entries are required to extract a gridded
 
 2. For NetCDF inputs, set **name** as the NetCDF variable name and **level** to define how to extract a 2-dimensional slice of gridded data from that variable. For example, ``'name = "temperature"; level = "(0,1,*,*)";'`` extracts a 2-dimensional field of data from the last two dimensions of a NetCDF temperature variable using the first two indices as constant values.
 
-3. For Python embedding, set **name** as the python script to be run along with any arguments for that script and do not set **level**. For example, ``'name = "read_my_data.py input.txt";'`` runs a python script to read data from the specified input file.
+3. For Python embedding, set **name** as the python script to be run, along with any arguments for that script and do not set **level**. For example, ``'name = "read_my_data.py input.txt";'`` runs a python script to read data from the specified input file.
 
 Note that all field strings should be enclosed in single quotes, as shown above, so that they are processed on the command line as a single string which may contain embedded whitespace.
 
@@ -471,6 +401,7 @@ Start by creating a directory for our Plot-Data-Plane output:
 .. code-block::
 
   mkdir -p ${METPLUS_TUTORIAL_DIR}/output/met_output/plot_data_plane
+  cd ${METPLUS_TUTORIAL_DIR}/output/met_output/plot_data_plane
 
 Next, run Plot-Data-Plane to plot 2-meter temperature from a GRIB1 input file:
 
@@ -501,7 +432,7 @@ Next, re-run at verbosity level 4 to see more detailed log message about the gri
 
 It is a great idea to inspect the log messages to sanity check the metadata. Without needing to understand all the details, does the grid definition look reasonable? Are the range of values reasonable for this variable type? Are the timestamps of the data consistent with the input file name?
 
-Next, open the PostScript output file. On some machines, the **ghostview** utility (or common **gv** alias) can display PostScript files. On others, the **display** command works well. On Macs, simply run **open**. The example below uses **gv** which is available in the METplus AMI:
+Next, open the PostScript output file. On some machines, the **ghostview** utility (or common **gv** alias) can display PostScript files. On others, the **display** command works well. On Macs, simply run **open**. The example below uses **gv** which is available on the supported machines:
 
 .. code-block::
 
@@ -615,7 +546,7 @@ Let's request a specific time string, specify a title, and use the same plotting
 
 If running Plot-Data-Plane for multiple output times or data sources, consider using the **-plot_range** option to make their color scales comparable.
 
-Lastly, let's output a NetCDF mask file that was created by an earlier version of MET's Gen-Vx-Mask tool.
+Lastly, let's plot a NetCDF mask file that was created by an earlier version of MET's Gen-Vx-Mask tool.
 
 .. code-block::
 
@@ -639,66 +570,9 @@ Let's specify a different color table rather than using the default one.
   'name = "NCEP_Region_ID"; level = "(*,*)";' \
   -color_table $MET_BUILD_BASE/share/met/colortables/NCL_colortables/rainbow.ctable
 
-
-
-.. important::
+.. note::
 
   When working with NetCDF files in MET, running **ncdump -h** is a great way to check their contents.
-
-
-Python Embedding
-^^^^^^^^^^^^^^^^
-While the MET tools can read data from a few input gridded data file types, its ability to read data in memory from python greatly enhances its utility. Support for python embedding is optional, and must be enabled at compilation time as described in 
-`Appendix F <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/appendixF.html>`_ of the MET User's Guide. MET supports three types of python embedding:
-
-1. Reading a field of gridded data values.
-2. Passing a list of point observations.
-3. Passing a list of matched forecast/observation pair values.
-
-On this page, we'll demonstrate only the first type, reading a field of gridded data values. When getting started with a new dataset via python, validating the logic by running Plot-Data-Plane is crucial. When MET reads data from flat files, important information, like the location and orientation of the data, is defined in the metadata. That is not the case for python embedding, and the responsibility for confirming those details falls to the user. So while python embedding provides extra flexibility, it also requires additional diligence.
-
-Let's run the simplest of examples using sample data included with the MET release. The first step is to confirm that python script runs by itself, outside of MET.
-
-.. code-block::
-
-  python3 ${METPLUS_DATA}/met_test/scripts/python/read_ascii_numpy.py \
-  ${METPLUS_DATA}/met_test/data/python/fcst.txt Forecast
-
-This sample **read_ascii_numpy.py** script reads data from the input **fcst.txt** ASCII file and gives it a name, **Forecast**. Always run new python scripts on the command line first to confirm there aren't any syntax errors in the script itself. The required conventions for the python script are detailed in the `Python Embedding for 2D Data <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/appendixF.html#python-embedding-for-2d-data>`_ section of the MET User's Guide.
-
-Next, let's run Plot-Data-Plane using this python script to define the input data. As described in :ref:`The Field String <field_str>`, this is done with the **name** configuration string and the **level** string does not apply.
-
-.. code-block::
-
-  plot_data_plane \
-  PYTHON_NUMPY \
-  ${METPLUS_TUTORIAL_DIR}/output/met_output/plot_data_plane/python_fcst.ps \
-  'name = "${METPLUS_DATA}/met_test/scripts/python/read_ascii_numpy.py ${METPLUS_DATA}/met_test/data/python/fcst.txt Forecast";'
-
-Since there is no **input_filename** to be specified as the first required argument for Plot-Data-Plane, we provide the constant string **PYTHON_NUMPY** in that spot. This triggers Plot-Data-Plane to interpret the field string as a python embedding script to be run. Specifying **PYTHON_XARRAY** also works but requires slightly different conventions in the python embedding script.
-
-When MET is compiled, it links to python libraries that it uses to instantiate a python interpreter at runtime. That compile time instance does have a few required packages, but will likely not include all packages that every user may want to load. You may find that your python script runs fine on the command line, but Plot-Data-Plane's call to python can't load a requested module. In that case, set the ${MET_PYTHON_EXE} environment variable to tell MET which instance of python you'd like to run.
-
-.. important::
-
-  ${MET_PYTHON_EXE} defines a specific instance of python to be run.
-
-The following command just uses that version of python that is already present in your path:
-
-.. code-block::
-
-  export MET_PYTHON_EXE=`which python3`
-
-Rerunning the command from above should produce the same result, but if you look closely at the log messages, you'll see that your custom python version writes a temporary file, and MET's compile time python version reads data from it.
-
-.. code-block::
-
-  plot_data_plane \
-  PYTHON_NUMPY \
-  ${METPLUS_TUTORIAL_DIR}/output/met_output/plot_data_plane/python_fcst.ps \
-  'name = "${METPLUS_DATA}/met_test/scripts/python/read_ascii_numpy.py ${METPLUS_DATA}/met_test/data/python/fcst.txt Forecast";'
-
-You can find several python embedding examples on the `Sample Analysis Scripts <https://dtcenter.org/community-code/model-evaluation-tools-met/sample-analysis-scripts>`_ page of the MET website. Each example includes both a python script and sample input data file. Please also see `METplus Python Embedding <https://metplus.readthedocs.io/en/|metplus_branch|/search.html?q=PythonEmbeddingFileUseCase&check_keywords=yes&area=default>`_ use case examples. 
 
 MET Tool: Gen-Vx-Mask
 ---------------------
@@ -732,7 +606,7 @@ View the usage statement for Gen-Vx-Mask by simply typing the following:
    * - **out_file**
      - **Output NetCDF mask file to be written**
    * - **-type string**
-     - **Masking type: poly, poly_xy, box, circle, track, grid, data, solar_alt, solar_azi, lat, lon, shape**
+     - **Masking type: poly, poly_xy, box, circle, track, grid, data, solar_alt, solar_azi, solar_time, lat, lon, shape**
    * - [-input_field string]
      - Define field from input_file for grid point initialization values, rather than 0.
    * - [-mask_field string]
@@ -742,11 +616,13 @@ View the usage statement for Gen-Vx-Mask by simply typing the following:
    * - [-union | -intersection | -symdiff]
      - Set logic for combining input_field initialization values with the current mask values.
    * - [-thresh string]
-     - Define threshold for circle, track, data, solar_alt, solar_azi, lat, and lon masking types.
+     - Define threshold for circle, track, data, solar_alt, solar_azi, solar_time, lat, and lon masking types.
    * - [-height n, -width n]
      - Define dimensions for box masking.
    * - [-shapeno n]
      - Define the index of the shape for shapefile masking.
+   * - [-shape_str name string]
+     - Define the named attribute of the shape for shapefile masking.
    * - [-value n]
      - Output mask value to be written, rather than 1.
    * - [-name str]
@@ -757,8 +633,6 @@ View the usage statement for Gen-Vx-Mask by simply typing the following:
      - Level of logging
    * - [-compress level]
      - NetCDF compression level
-
-
 
 At a minimum, the **input_grid**, the **mask_file**, the output **out_file**, and the **-type** must be passed on the command line.
 
@@ -783,6 +657,11 @@ We'll run the Gen-Vx-Mask tool to apply a polyline for the CONUS (Contiguous Uni
   CONUS_mask.nc \
   -type poly -v 2
 
+.. note::
+
+  After running each of the Gen-Vx-Mask commands in this and the following sections, users are encouraged to inspect the header of the NetCDF output file by running 
+  **ncdump -h** and view the masking regions by running **ncview** or **plot_data_plane.**
+
 Re-run using verbosity level 3 and look closely at the log messages. How many grid points were included in this mask?
 
 Gen-Vx-Mask should run very quickly since the grid is coarse (185x129 points) and there are 243 lat/lon points in the CONUS polyline. The more you increase the grid resolution and number of polyline points, the longer it will take to run. View the NetCDF bitmap file generated by executing the following command:
@@ -795,16 +674,10 @@ Notice that the bitmap has a value of 1 inside the CONUS polyline and 0 everywhe
 
 You could try running **plot_data_plane** to create a PostScript image of this masking region. Can you remember how?
 
-Notice that there are several ways that **gen_vx_mask** can be run to define regions of interest, some of which will be demonstrated over the next few pages.
+Notice that there are several ways that **gen_vx_mask** can be run to define regions of interest, some of which will be demonstrated in the following sections.
 
 Run Lat/Lon and Grid Types
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. important::
-
-  After running each of the Gen-Vx-Mask commands on this, and following, pages, users are encouraged to inspect the header of the NetCDF output file by running 
-  **ncdump -h** and view the masking regions by running **ncview** or **plot_data_plane.**
-
 
 Using a pre-defined NCEP grid from the `NCEP ON388 Grid Identification Table <https://www.nco.ncep.noaa.gov/pmb/docs/on388/tableb.html>`_, we'll create a latitude band, using the "lat" masking type, for the tropics region. Run Gen-Vx-Mask on the command line using the following command:
 
@@ -864,12 +737,12 @@ Now we'll use the "grid" masking type to select a subgrid from a larger grid. Ru
   ${METPLUS_TUTORIAL_DIR}/output/met_output/gen_vx_mask/G004_SUBGRID.nc \
   -type grid
 
-On the next page, we'll demonstrate using the "data" and "solar_alt" masking types.
+In the next section, we'll demonstrate using the "data" and "solar_alt" masking types.
 
 Run Data and Solar Types
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-On this page, we provide examples for land/sea mask and also a solar altitude to show where it is daytime on a global grid.
+In this section, we provide examples for land/sea mask and also a solar altitude to show where it is daytime on a global grid.
 
 Run Gen-Vx-Mask on the command line using the following command:
 
@@ -911,7 +784,7 @@ Now we'll run Gen-Vx-Mask to show where it’s daytime on a global grid:
   ${METPLUS_TUTORIAL_DIR}/output/met_output/gen_vx_mask/SOLAR_DAY.nc \
   -type solar_alt -thresh ge0 -name DAY
 
-Next, combine the LAND output from the previous run with the solar altitude mask for daytime:
+Next, combine the LAND output from the earlier land mask run with the solar altitude mask for daytime:
 
 .. code-block::
 
@@ -923,12 +796,12 @@ Next, combine the LAND output from the previous run with the solar altitude mask
 
 This creates a mask for grid points on land experiencing daylight at 18:30 UTC on 20170601.
 
-On the next page, we'll demonstrate using the "track" and "circle" masking types.
+In the next section, we'll demonstrate using the "track" and "circle" masking types.
 
 Run Track and Circle Types
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On this page, we provide examples for using the "track" masking type using BEST track hurricane data and "circle" masking type.
+In this section, we provide examples for using the "track" masking type using BEST track hurricane data and "circle" masking type.
 
 Start by extracting the lat/lon locations for Hurricane Dorian:
 
@@ -982,13 +855,11 @@ The "circle" mask type draws a circle around each of the lat/lon points in the i
 
 Can you figure out what this output file now contains? Run **ncview** or **plot_data_plane** to visualize it.
 
-.. important::
+.. note::
 
-  The "-thresh" option can also be omitted from the "track", "data", "solar_alt", "solar_azi", "lat", and "lon" masking types. If no threshold is specified, a warning message is 
+  The "-thresh" option can also be omitted from the "track", "data", "solar_alt", "solar_azi", "solar_time", "lat", and "lon" masking types. If no threshold is specified, a warning message is 
   printed, and the raw, un-thresholded values are written to the output NetCDF file.
 
-
-Gen-Vx-Mask also supports the "box", "solar_azi", and "shape" masking types, not covered in these exercises. Interested users can download `Natural Earth <https://www.naturalearthdata.com/>`__ shapefiles and run Gen-Vx-Mask using the "-type shape" option.
 
 Next, we'll take a look at using the "shape" masking type with Gen-Vx-Mask.
 
@@ -1026,6 +897,8 @@ Re-run to add Mexico (index 27).
 
 The result is good but not perfect. There are a few missing grid points along the boundary. But this demonstrates how the tool works. Consider re-running all three commands again, but this time use the "-value" command line option to define the mask value to be written. Just make "-value" match the "-shapeno" option (e.g. -value 4 for USA, -value 3 for Canada, and -value 27, for Mexico). What impact does that have on the result?
 
+Gen-Vx-Mask also supports the "box", "solar_azi", and "solar_time" masking types, not covered in these exercises.
+
 Next, we'll take a look at the functionality that Grid-Stat offers.
 
 MET Tool: Grid-Stat
@@ -1059,6 +932,8 @@ View the usage statement for Grid-Stat by simply typing the following:
      - **Input gridded observation file containing the verifying field(s).**
    * - **config_file**
      - **GridStatConfig file containing the desired configuration settings.**
+   * - [-ugrid_config config_file]
+     - UGridConfig file containing the desired configuration settings for unstructured grid (required only for UGrid)
    * - [-outdir path]
      - Overrides the default output directory (optional).
    * - [-log file]
@@ -1068,11 +943,9 @@ View the usage statement for Grid-Stat by simply typing the following:
    * - [-compress level]
      - NetCDF compression level (optional).
 
-
-
 .. note::
 
-  The forecast and observation fields must be on the same grid for verification. You can use **copygb** to regrid GRIB1 files, **wgrib2** to regrid GRIB2 files, or the 
+  The forecast and observation fields must be on the same grid for verification. You can use the MET **regrid_data_plane** tool, **wgrib2** to regrid GRIB2 files, or the 
   automated regridding within the **regrid** section of the MET config files.
 
 At a minimum, the input gridded **fcst_file**, the input gridded **obs_file**, and the configuration **config_file** must be passed in on the command line.
@@ -1111,7 +984,7 @@ You may find a complete description of the configurable items in the `grid_stat 
 
 For this tutorial, we'll configure Grid-Stat to verify the 12-hour accumulated precipitation output of PCP-Combine. We'll be using Grid-Stat to verify a single field using NetCDF input for both the forecast and observation files. However, Grid-Stat may in general be used to verify an arbitrary number of fields. Edit the **GridStatConfig_tutorial** file as follows:
 
-Set:
+Set the following to verify the field of precipitation accumulated over 12 hours using the 3 thresholds specified:
 
 .. code-block:: text
 
@@ -1126,9 +999,7 @@ Set:
    }
    obs = fcst;
 
-To verify the field of precipitation accumulated over 12 hours using the 3 thresholds specified.
-
-Set:
+Set the following to accumulate statistics over the Continental United States (CONUS) and the 14 NCEP verification regions in the United States defined by the polylines specified:
 
 .. code-block:: text
 
@@ -1151,30 +1022,26 @@ Set:
               "MET_BASE/poly/SEC.poly" ];
    }
 
-To accumulate statistics over the Continental United States (CONUS) and the 14 NCEP verification regions in the United States defined by the polylines specified. To see a plot of these regions, execute the following command:
+To see a plot of these regions, execute the following command:
 
 .. code-block::
 
   gv ${MET_BUILD_BASE}/share/met/poly/ncep_vx_regions.pdf &
 
-In the boot dictionary, set:
+In the boot dictionary, set the following to turn on the computation of bootstrap confidence intervals using 500 replicates:
 
 .. code-block:: text
 
    n_rep = 500;
 
-To turn on the computation of bootstrap confidence intervals using 500 replicates.
-
-In the nbrhd dictionary, set:
+In the nbrhd dictionary, set the following to define two neighborhood sizes and two fractional coverage field thresholds:
 
 .. code-block:: text
 
    width          = [ 3, 5 ];
    cov_thresh = [ >=0.5, >=0.75 ];
 
-To define two neighborhood sizes and two fractional coverage field thresholds.
-
-Set:
+Set the following to compute contingency table counts (CTC), contingency table statistics (CTS), continuous statistics (CNT), scalar partial sums (SL1L2), neighborhood contingency table counts (NBRCTC), neighborhood contingency table statistics (NBRCTS), neighborhood continuous statistics (NBRCNT), and gradient statistics (GRAD):
 
 .. code-block:: text
 
@@ -1202,9 +1069,6 @@ Set:
      dmap   = NONE;
      seeps  = NONE;
    }
-
-
-To compute contingency table counts (CTC), contingency table statistics (CTS), continuous statistics (CNT), scalar partial sums (SL1L2), neighborhood contingency table counts (NBRCTC), neighborhood contingency table statistics (NBRCTS), neighborhood continuous statistics (NBRCNT), and gradient statistics (GRAD).
 
 Run
 ^^^
@@ -1238,13 +1102,11 @@ To greatly increase the runtime performance of Grid-Stat, you could disable the 
 
   vi GridStatConfig_tutorial
 
-In the **boot** dictionary, set:
+In the boot dictionary, set the following to disable the computation of bootstrap confidence intervals:
 
 .. code-block:: text
 
    n_rep = 0;
-
-To disable the computation of bootstrap confidence intervals.
 
 Now, try rerunning the Grid-Stat command listed above and notice how much faster it runs. While bootstrap confidence intervals are nice to have, they take a long time to compute, especially for gridded data.
 
@@ -1253,7 +1115,7 @@ Output
 
 The output of Grid-Stat is one or more ASCII files containing statistics summarizing the verification performed and a NetCDF file containing difference fields. In this example, the output is written to the current directory, as we requested on the command line. It should now contain 10 Grid-Stat output files beginning with the **grid_stat_** prefix, one each for the CTC, CTS, CNT, SL1L2, GRAD, NBRCTC, NBRCTS, and NBRCNT ASCII files, a STAT file, and a NetCDF matched pairs file.
 
-The format of the CTC, CTS, CNT, and SL1L2 ASCII files will be covered for the Point-Stat tool. The neighborhood method and gradient output are unique to the Grid-Stat tool.
+The format of the CTC, CTS, CNT, and SL1L2 ASCII files will be covered for the Point-Stat tool in :ref:`Session 2 <point_stat_output>`. The neighborhood method and gradient output are unique to the Grid-Stat tool.
 
 * Rather than comparing forecast/observation values at individual grid points, the **neighborhood** method compares areas of forecast values to areas of observation values. At each grid box, a fractional coverage value is computed for each field as the proportion of grid points within the neighborhood (centered on the current grid point) that exceed the specified raw threshold value. The forecast/observation fractional coverage values are then compared rather than the raw values themselves.
 * **Gradient** statistics are computed on the forecast and observation gradients in the X and Y directions.
@@ -1310,7 +1172,7 @@ Change to the ${METPLUS_TUTORIAL_DIR}.
 
   cd ${METPLUS_TUTORIAL_DIR}
 
-1. **Review the use case configuration file: GridStat.conf**
+Review the use case configuration file: GridStat.conf
 
 Open the file and look at all of the configuration variables that are defined. This use-case shows a simple example of running Grid-Stat on 3-hour accumulated precipitation forecasts from WRF to Stage II quantitative precipitation estimates.
 
@@ -1356,9 +1218,9 @@ Paths in GridStat.conf may reference other config options defined in a different
 
    FCST_GRID_STAT_INPUT_DIR = {INPUT_BASE}/met_test/data/sample_fcst
 
-where **INPUT_BASE** which is set in the tutorial.conf configuration file. METplus config variables can reference other config variables even if they are defined in a config file that is read afterwards.
+where **INPUT_BASE** is set in the tutorial.conf configuration file. METplus config variables can reference other config variables even if they are defined in a config file that is read afterwards.
 
-2. **Run the use case:**
+Run the use case:
 
 .. code-block::
 
@@ -1369,9 +1231,13 @@ where **INPUT_BASE** which is set in the tutorial.conf configuration file. METpl
 
 METplus is finished running when control returns to your terminal console and you see the following text:
 
-INFO: METplus has successfully finished running as user <username>(<uid>).
+.. admonition:: Sample Output
 
-3. **Review the output files:**
+   .. code-block:: text
+
+      INFO: METplus has successfully finished running as user <username>(<uid>).
+
+Review the output files:
 
 You should have output files in the following directories:
 
@@ -1389,7 +1255,7 @@ Take a look at some of the files to see what was generated. Beyond the .stat fil
 
   less ${METPLUS_TUTORIAL_DIR}/output/GridStat/met_tool_wrapper/GridStat/GridStat/2005080700/grid_stat_WRF_APCP_vs_MC_PCP_APCP_03_120000L_20050807_120000V.stat
 
-4. **Review the log output:**
+Review the log output:
 
 Log files for this run are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat/logs**. The filename contains a timestamp of the current day.
 
@@ -1397,7 +1263,7 @@ Log files for this run are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat/lo
 
   ls -1 ${METPLUS_TUTORIAL_DIR}/output/GridStat/logs/metplus.log.*
 
-5. **Review the Final Configuration File**
+Review the Final Configuration File
 
 The final configuration files are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat**. Like the log output, the final configuration file will contain a timestamp of the time that the METplus command was executed. These configuration files will contain all of the configuration variables used in the run.
 
@@ -1408,8 +1274,6 @@ The final configuration files are found in **${METPLUS_TUTORIAL_DIR}/output/Grid
 End of Session 1 and Additional Exercises
 -----------------------------------------
 
-**End of Session 1**
-
 Congratulations! You have completed Session 1!
 
 If you have extra time, you may want to try these additional MET exercises:
@@ -1418,13 +1282,12 @@ If you have extra time, you may want to try these additional MET exercises:
 * Run Gen-Vx-Mask to exercise all the other masking types available.
 * Reconfigure and re-run Grid-Stat with the distance-map **(dmap)** dictionary defined, the **dmap** output line type enabled, and the **distance_map** flag is "TRUE" in the **nc_pairs_flag** dictionary.
 
-If you have extra time, you may want to try these additional METplus exercises. The answers are found on the next page.
+If you have extra time, you may want to try these additional METplus exercises. The answers are found in :ref:`Answers to Exercises from Session 1 <session1_exercise_answers>`.
 
-**EXERCISE 1.1: Run a Model_Application Use-Case**
+Exercise 1.1: Run a Model_Application Use-Case
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**Instructions:**
-
-1. **Explore the types of model_applications available**
+Explore the types of model_applications available
 
 .. code-block::
 
@@ -1432,19 +1295,15 @@ If you have extra time, you may want to try these additional METplus exercises. 
 
 You will see many subdirectories with multiple files ending in .conf. The naming convention for these files is intended to provide enough meta-data to allow the user to identify an example to start from. The convention includes the [MET-Statistical-Tools]_fcstType_obsType_climatologyType_GeneralDescriptors_FileFormats.
 
-.. note::
+For example, ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf is running Grid-Stat on GFS forecasts and GFS analysis files and using NCEP climatology to compute statistics for multiple fields.
 
-  | e.g. ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf
-  | is running Grid-Stat on GFS forecasts and GFS analysis files and using NCEP climatology to compute statistics for multiple fields.
-
-
-2. **Review the configuration file.**
-
-Note how the use of BOTH to specify the forecast field and observation/analysis field are configured the same. Also note how there are 4 fields specified at varying levels, which will result in evaluation of 10 unique fields.
+Review the configuration file.
 
 .. code-block::
 
   less ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf
+
+Note how the use of BOTH to specify the forecast field and observation/analysis field are configured the same. Also note how there are 4 fields specified at varying levels, which will result in evaluation of 10 unique fields.
 
 .. code-block:: text
 
@@ -1457,7 +1316,7 @@ Note how the use of BOTH to specify the forecast field and observation/analysis 
    BOTH_VAR4_NAME = PRMSL
    BOTH_VAR4_LEVELS = Z0
 
-3. **Run run_metplus.py on this use-case**
+Run run_metplus.py on this use-case
 
 .. code-block::
 
@@ -1466,23 +1325,24 @@ Note how the use of BOTH to specify the forecast field and observation/analysis 
   ${METPLUS_TUTORIAL_DIR}/tutorial.conf \
   config.OUTPUT_BASE=${METPLUS_TUTORIAL_DIR}/output/GridStat_climo
 
-4. **Inspect the output. Note metplus_final.conf indicates the subdirectories under ${METPLUS_TUTORIAL_DIR} where the data were written out.**
+Inspect the output. Note metplus_final.conf indicates the subdirectories under ${METPLUS_TUTORIAL_DIR} where the data were written out.
 
 .. code-block::
 
   ls ${METPLUS_TUTORIAL_DIR}/output/GridStat_climo
 
-**EXERCISE 1.2: Add_RH - Add another field to grid_stat**
+Exercise 1.2: Add_RH - Add another field to grid_stat
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**Instructions:** Modify the METplus configuration files to add relative humidity (RH) at pressure levels 500 and 250 (P500 and P250) to the output.
+Modify the METplus configuration files to add relative humidity (RH) at pressure levels 500 and 250 (P500 and P250) to the output.
 
-1. **Copy the GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf configuration file and rename it to GridStat_add_rh.conf for this exercise.**
+Copy the GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf configuration file and rename it to GridStat_add_rh.conf for this exercise.
 
 .. code-block::
 
   cp ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf ${METPLUS_TUTORIAL_DIR}/user_config/GridStat_add_rh.conf
 
-2. **Open GridStat_add_rh.conf with an editor and add the extra information.**
+Open GridStat_add_rh.conf with an editor and add the extra information.
 
 .. code-block::
 
@@ -1492,11 +1352,9 @@ Note how the use of BOTH to specify the forecast field and observation/analysis 
 
   Hint: The variables that you need to add must go under the **[config]** section.
 
-.. note::
-
   Hint: Since the RH data has no climatology, you must also add an additional output line type. Both of the specified output line types (SAL1L2 and VAL1L2) require climatology. An example of an additional output line type is to add the following: ``GRID_STAT_OUTPUT_FLAG_SL1L2 = STAT``
 
-3. **Rerun METplus passing in your new custom config file for this exercise**
+Rerun METplus passing in your new custom config file for this exercise
 
 .. code-block::
 
@@ -1541,28 +1399,33 @@ Look for:
    DEBUG 2: Processing RH/P250 versus RH/P250, for smoothing method NEAREST(1), over region PNA, using 1311 matched pairs.
    DEBUG 2: Computing Scalar Partial Sums and Continuous Statistics.
 
-Navigate to the next page for the solution to see if you were right!
+Check the solution in :ref:`Answers to Exercises from Session 1 <session1_exercise_answers>` to see if you were right!
 
-**EXERCISE 1.3: log_boost - Change the Logging Settings**
+Exercise 1.3: log_boost - Change the Logging Settings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**Instructions:** Modify the METplus configuration files to change the logging settings to see what is available.
+Modify the METplus configuration files to change the logging settings to see what is available.
 
-1. **Copy the tutorial.conf file to create a new custom configuration file and name it tutorial_logging.conf for this exercise.**
+Copy the tutorial.conf file to create a new custom configuration file and name it tutorial_logging.conf for this exercise.
 
 .. code-block::
 
   cp ${METPLUS_TUTORIAL_DIR}/tutorial.conf ${METPLUS_TUTORIAL_DIR}/user_config/tutorial_logging.conf
 
-Set OUTPUT_BASE to a new location so you can keep it separate from the other runs.
+Open **tutorial_logging.conf** with an editor and change **OUTPUT_BASE** to a new location so you can keep it separate from the other runs:
+
+.. code-block::
+
+  vi ${METPLUS_TUTORIAL_DIR}/user_config/tutorial_logging.conf
 
 .. code-block:: text
 
    [config]
    OUTPUT_BASE = {ENV[METPLUS_TUTORIAL_DIR]}/output/exercises/log_boost
 
-The sections at the bottom of this page describe different logging configurations you can change. Play around with changing these settings and see how it affects the log output. You can refer to ${METPLUS_BUILD_BASE}/parm/metplus_config/defaults.conf to see all possible configurations that affect logging.
+The settings in :ref:`Log Configurations <session1_log_configurations>` below describe different logging configurations you can change. Play around with changing these settings and see how it affects the log output. You can refer to ${METPLUS_BUILD_BASE}/parm/metplus_config/defaults.conf to see all possible configurations that affect logging.
 
-2. **Rerun the GridStat.conf use case passing in your new custom config file**
+Rerun the GridStat.conf use case passing in your new custom config file
 
 .. code-block::
 
@@ -1570,16 +1433,18 @@ The sections at the bottom of this page describe different logging configuration
   ${METPLUS_BUILD_BASE}/parm/use_cases/met_tool_wrapper/GridStat/GridStat.conf \
   ${METPLUS_TUTORIAL_DIR}/user_config/tutorial_logging.conf
 
-3. **Review the log output to see how things have changed from these settings**
+Review the log output to see how things have changed from these settings
 
 .. code-block::
 
-  e.g. less ${METPLUS_TUTORIAL_DIR}/output/exercises/log_boost/logs/metplus.log.YYYYMMDDHHMMSS
+  less ${METPLUS_TUTORIAL_DIR}/output/exercises/log_boost/logs/metplus.log.YYYYMMDDHHMMSS
 
+.. _session1_log_configurations:
 
-For example, override LOG_METPLUS and add more text to the filename (or even use another METplus config variable).
+Log Configurations
+""""""""""""""""""
 
-**Log Configurations**
+Add any of the following settings to the **[config]** section of your **tutorial_logging.conf** file, then rerun the use case and review the log output.
 
 **Separate METplus Logs from MET Logs**
 
@@ -1587,7 +1452,6 @@ Setting [config] LOG_MET_OUTPUT_TO_METPLUS to no will create a separate log file
 
 .. code-block:: text
 
-   [config]
    LOG_MET_OUTPUT_TO_METPLUS = no
 
 For this use case, two log files will be created: metplus.log.YYYYMMDDHHMMSS and grid_stat.log.YYYYMMDDHHMMSS. If you don't see two files, make sure you put the **LOG_MET_OUTPUT_TO_METPLUS** setting **AFTER** a line with **[config]** on it.
@@ -1598,14 +1462,12 @@ Setting [config] LOG_MET_VERBOSITY to a number between 1 and 10 will change the 
 
 .. code-block:: text
 
-   [config]
    LOG_MET_VERBOSITY = 3
 
 You can also set [config] LOG_GRID_STAT_VERBOSITY to change the logging level for the GridStat log only. If set, the wrapper-specific value takes precedence over the generic LOG_MET_VERBOSITY value.
 
 .. code-block:: text
 
-   [config]
    LOG_GRID_STAT_VERBOSITY = 5
 
 **Increase Log Output Level for METplus Wrappers**
@@ -1614,7 +1476,6 @@ Setting [config] LOG_LEVEL will change the logging level for the METplus logs. V
 
 .. code-block:: text
 
-   [config]
    LOG_LEVEL = DEBUG
 
 .. note::
@@ -1627,7 +1488,6 @@ Setting LOG_TIMESTAMP_TEMPLATE to %Y%m%d will remove hours, minutes, and seconds
 
 .. code-block:: text
 
-   [config]
    LOG_TIMESTAMP_TEMPLATE = %Y%m%d
 
 For this use case, the log files will have the format: metplus.log.YYYYMMDD
@@ -1638,14 +1498,14 @@ Setting LOG_TIMESTAMP_USE_DATATIME to yes will use the first time of your data i
 
 .. code-block:: text
 
-   [config]
    LOG_TIMESTAMP_USE_DATATIME = yes
 
 For this use case, INIT_BEG = 2005080700, so the log files will have the format: metplus.log.20050807 instead of using today's date (if LOG_TIMESTAMP_TEMPLATE = %Y%m%d)
 
-**EXERCISE 1.4: Set Timing Control and Filename Templates to Find Files**
+Exercise 1.4: Set Timing Control and Filename Templates to Find Files
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**Instructions:** Review the list of file paths and configure an Example wrapper use case to loop over all of the files.
+Review the list of file paths and configure an Example wrapper use case to loop over all of the files.
 
 **File Paths**
 
@@ -1662,7 +1522,7 @@ For this use case, INIT_BEG = 2005080700, so the log files will have the format:
 * /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.20220112/12/atmos/gfs.t12z.pgrb2.0p25.f002
 * /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.20220112/12/atmos/gfs.t12z.pgrb2.0p25.f003
 
-1. Copy the Example_timing.conf you created in :ref:`Modify Timing Control in Example.conf <mod_time_ctrl>` and modify it to set the appropriate settings.
+Copy the Example_timing.conf you created in :ref:`Modify Timing Control in Example.conf <mod_time_ctrl>` and modify it to set the appropriate settings.
 
 .. code-block::
 
@@ -1673,10 +1533,9 @@ For this use case, INIT_BEG = 2005080700, so the log files will have the format:
 
   vi ${METPLUS_TUTORIAL_DIR}/user_config/Example_exercise1.4.conf
 
-.. important::
+.. note::
 
   Hints:
-
   * The use case should loop by initialization time (**LOOP_BY = INIT**).
   * Filename template tags, i.e. {init?fmt=%Y%m%d}, should not go in the **EXAMPLE_INPUT_DIR**. Alternatively, the entire path can be set in **EXAMPLE_INPUT_TEMPLATE** and 
     exclude **EXAMPLE_INPUT_DIR**.
@@ -1684,7 +1543,7 @@ For this use case, INIT_BEG = 2005080700, so the log files will have the format:
   * The forecast lead hour in the file names contain 3 digits. Use **%3H** as the format (**fmt**) to force at least 3 digits.
   * Refer to another use case configuration file or the METplus User's Guide if needed.
 
-2. **Run the use case and verify that the results are as expected.**
+Run the use case and verify that the results are as expected.
 
 .. code-block::
 
@@ -1692,18 +1551,21 @@ For this use case, INIT_BEG = 2005080700, so the log files will have the format:
   ${METPLUS_TUTORIAL_DIR}/user_config/Example_exercise1.4.conf \
   ${METPLUS_TUTORIAL_DIR}/tutorial.conf
 
-Navigate to the next page for the solution to see if you were right!
+Check the solution in :ref:`Answers to Exercises from Session 1 <session1_exercise_answers>` to see if you were right!
+
+.. _session1_exercise_answers:
 
 Answers to Exercises from Session 1
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-These are the answers to the exercises from the previous page. Feel free to ask a MET representative if you have any questions!
+These are the answers to the exercises above. If you have any questions, post them in `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_.
 
-**ANSWER 1.2: add_rh - Add another field to grid_stat**
+Answer 1.2: add_rh - Add another field to grid_stat
+"""""""""""""""""""""""""""""""""""""""""""""""""""
 
 **Instructions:** Modify the METplus configuration files to add relative humidity (RH) at pressure levels 500 and 250 (P500 and P250) to the output.
 
-**Answer:** In the GridStat_add_rh.conf param file, add the following variables to the **[config]** section.
+**Answer:** In the GridStat_add_rh.conf configuration file, add the following variables to the **[config]** section.
 
 .. code-block:: text
 
@@ -1714,7 +1576,8 @@ These are the answers to the exercises from the previous page. Feel free to ask 
 
    GRID_STAT_OUTPUT_FLAG_SL1L2 = STAT
 
-**ANSWER 1.4: Set Timing Control and Filename Templates to Find Files**
+Answer 1.4: Set Timing Control and Filename Templates to Find Files
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 **Instructions:** Review the list of file paths and configure an Example wrapper use case to loop over all of the files.
 
@@ -1753,18 +1616,18 @@ These are the answers to the exercises from the previous page. Feel free to ask 
   EXAMPLE_INPUT_DIR = /scratch1/NCEPDEV/rstprod/com/gfs/prod
   EXAMPLE_INPUT_TEMPLATE = gfs.{init?fmt=%Y%m%d}/{init?fmt=%H}/atmos/gfs.t{init?fmt=%H}z.pgrb2.0p25.f{lead?fmt=%3H}
 
-.. important::
+.. note::
 
   The forecast lead sequence could use the begin_end_incr syntax to generate a list of values:
 
-.. code-block::
+  .. code-block::
 
-  LEAD_SEQ = begin_end_incr(0,3,1)
+    LEAD_SEQ = begin_end_incr(0,3,1)
 
-.. important::
+.. note::
 
   The full path could be specified in the template variable instead of using the directory variable:
 
-.. code-block::
+  .. code-block::
 
-  EXAMPLE_INPUT_TEMPLATE = /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.{init?fmt=%Y%m%d}/{init?fmt=%H}/atmos/gfs.t{init?fmt=%H}z.pgrb2.0p25.f{lead?fmt=%3H}
+    EXAMPLE_INPUT_TEMPLATE = /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.{init?fmt=%Y%m%d}/{init?fmt=%H}/atmos/gfs.t{init?fmt=%H}z.pgrb2.0p25.f{lead?fmt=%3H}

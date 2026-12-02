@@ -50,7 +50,8 @@
 /* Wrap long unbroken strings (e.g. file paths) in prose and lists at all widths
    so they stay inside the content area. */
 .rst-content p,
-.rst-content li {
+.rst-content li,
+.rst-content .line-block .line {
     overflow-wrap: break-word;
 }
 
