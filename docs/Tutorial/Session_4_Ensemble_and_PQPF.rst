@@ -8,80 +8,6 @@ During this practical session, you will run the tools indicated below:
 .. figure:: figure/Practical_Session_4.png
    :alt: MET tool workflow highlighting the tools used in Session 4.
 
-You may navigate through this tutorial by using the menu navigation on the left sidebar.
-
-Since you already set up your runtime environment in **Session 1**, you **should** be ready to go! To be sure, run through the following instructions to check that your environment is set correctly.
-
-**Prerequisites: Verify Environment Is Set Correctly**
-
-Before running the tutorial instructions, you will need to ensure that you have a few environment variables set up correctly. If they are not set correctly, the tutorial instructions will not work properly.
-
-**1:** Navigate to your tutorial directory and run the tutorial setup script.
-
-.. important::
-
-  **In the following instructions, change "/path/to" to the directory you chose.**
-
-  **EDIT AFTER COPYING and BEFORE HITTING RETURN!**
-
-.. code-block:: text
-
-   cd /path/to/METplus-|metplus_version|_Tutorial
-   source METplus-|metplus_version|_TutorialSetup.sh
-
-**2:** Check that you have environment variables set correctly. If any of these variables are not set, navigate back to the METplus Setup section of the tutorial.
-
-.. code-block:: text
-
-   echo ${METPLUS_TUTORIAL_DIR}
-   echo ${METPLUS_BUILD_BASE}
-   echo ${MET_BUILD_BASE}
-   echo ${METPLUS_DATA}
-   ls ${METPLUS_TUTORIAL_DIR}
-   ls ${METPLUS_BUILD_BASE}
-   ls ${MET_BUILD_BASE}
-   ls ${METPLUS_DATA}
-
-.. important::
-
-  | **METPLUS_TUTORIAL_DIR** is the location of all of your tutorial work, including configuration files, output data, and any other notes you'd like to keep.
-  | **METPLUS_BUILD_BASE** is the full path to the METplus installation (/path/to/METplus-X.Y)
-  | **MET_BUILD_BASE** is the full path to the MET installation (/path/to/met-X.Y)
-  | **METPLUS_DATA** is the location of the sample test data directory
-
-**3:** Check that the MET applications are in the path:
-
-.. code-block:: text
-
-   which point_stat
-
-.. important::
-
-  You should see the usage statement for Point-Stat. The version number listed should correspond to the version listed in **MET_BUILD_BASE**. If it does not, you will need to either reload the met module, or add **${MET_BUILD_BASE}/bin** to your PATH.
-
-**4:** Check that the correct version of **run_metplus.py** is in your **PATH**:
-
-.. code-block:: text
-
-   which run_metplus.py
-
-.. important::
-
-  If you don't see the full path to script from the shared installation, please set it. It should look the same as the output from this command:
-
-.. code-block:: text
-
-   echo ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-   ls ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-
-See the instructions in Session 1 for more information.
-
-You are now ready to move on to the next section.
-
-.. important::
-
-   If you discover any typos, error in the run commands, incorrect output listed, or any other issues while completing the tutorial, you are encouraged to submit your findings to the METplus team in a `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_. Be sure to provide what session and specific page you encountered the issue on.
-
 .. _MET_tool_Gen-Ens-Prod:
 
 MET Tool: Gen-Ens-Prod
@@ -332,7 +258,7 @@ Finally, view the contents of the plot:
 
 .. code-block:: text
 
-   display STDDEV_diff.ps
+   gv STDDEV_diff.ps
 
 If the differences weren't apparent before, this plot makes it very clear how using a control ensemble member can drastically change a product. As long as it's desired, the **-ctrl** option is a quick way to run Gen-Ens-Prod without control members for some products, while including it in others.
 
@@ -351,9 +277,37 @@ View the usage statement for Ensemble-Stat by simply typing the following:
 
    ensemble_stat
 
-At a minimum, the input gridded ensemble files and the configuration **config_file** must be passed in on the command line. You can specify the list of ensemble files to be used either as a count of the number of ensemble members followed by the file name for each (**n_ens ens_file_1 ... ens_file_n**) or as an ASCII file containing the names of the ensemble files to be used (**ens_file_list**). Choose whichever way is most convenient for you. The optional **-grid_obs** and **-point_obs** command line options may be used to specify gridded and/or point observations to be used for computing rank histograms and other ensemble statistics.
+.. list-table:: Usage: ensemble_stat
+   :widths: auto
 
-As with the other MET statistics tools, all ensemble data and gridded verifying observations must be interpolated to a common grid prior to processing. This may be done using the automated **regrid** feature in the Ensemble-Stat configuration file or by running copygb and/or wgrib2 first.
+   * - **n_ens file_1 ... file_n | file_list**
+     - **Number of ensemble members followed by a list of ensemble member file names, or an ASCII file containing a list of ensemble member file names.**
+   * - **config_file**
+     - **EnsembleStatConfig file containing the desired configuration settings.**
+   * - [-grid_obs file]
+     - Gridded observation file. May be used multiple times (optional).
+   * - [-point_obs file]
+     - NetCDF point observation file. May be used multiple times (optional).
+   * - [-ens_mean file]
+     - Ensemble mean model data file (optional).
+   * - [-ctrl file]
+     - Gridded ensemble control data file, included in the mean but excluded from the spread (optional).
+   * - [-obs_valid_beg time]
+     - Beginning of the matching time window in YYYYMMDD[_HH[MMSS]] format (optional).
+   * - [-obs_valid_end time]
+     - End of the matching time window in YYYYMMDD[_HH[MMSS]] format (optional).
+   * - [-outdir path]
+     - Overrides the default output directory (.) (optional).
+   * - [-log file]
+     - Outputs log messages to the specified file (optional).
+   * - [-v level]
+     - Overrides the default level of logging (2) (optional).
+   * - [-compress level]
+     - Overrides the compression level of NetCDF variables (0) (optional).
+
+At a minimum, the input gridded ensemble files and the configuration **config_file** must be passed in on the command line. You can specify the list of ensemble files to be used either as a count of the number of ensemble members followed by the file name for each (**n_ens file_1 ... file_n**) or as an ASCII file containing the names of the ensemble files to be used (**file_list**). Choose whichever way is most convenient for you. The optional **-grid_obs** and **-point_obs** command line options may be used to specify gridded and/or point observations to be used for computing rank histograms and other ensemble statistics.
+
+As with the other MET statistics tools, all ensemble data and gridded verifying observations must be interpolated to a common grid prior to processing. This may be done using the automated **regrid** feature in the Ensemble-Stat configuration file or by running the MET Regrid-Data-Plane tool first.
 
 Configure
 ^^^^^^^^^
@@ -389,7 +343,7 @@ For this tutorial, we'll configure Ensemble-Stat to verify 24-hour accumulated p
 
 Edit the **EnsembleStatConfig_tutorial** file as follows:
 
-In the **fcst** dictionary, set
+To verify the 24-hour accumulated precipitation fields, in the **fcst** dictionary, set:
 
 .. admonition:: File Contents
 
@@ -402,9 +356,7 @@ In the **fcst** dictionary, set
         }
       ];
 
-To verify the 24-hour accumulated precipitation fields.
-
-In the **observation filtering options**, set:
+To verify against surface observations, in the **observation filtering options**, set:
 
 .. admonition:: File Contents
 
@@ -412,9 +364,7 @@ In the **observation filtering options**, set:
 
          message_type = [ "ADPSFC" ];
 
-To verify against surface observations.
-
-In the **field entry** section, set:
+Note that RPS output is only written when rps is enabled in the output_flag dictionary, which this tutorial leaves set to NONE. To specify thresholds to use for computation of the Ranked Probability Score (RPS), in the **field entry** section, set:
 
 .. admonition:: File Contents
 
@@ -422,9 +372,7 @@ In the **field entry** section, set:
 
          prob_cat_thresh= [ >=0, >=5.0, >=10.0 ];
 
-To specify thresholds to use for computation of the Ranked Probability Score (RPS). Note that RPS output is only written when rps is enabled in the output_flag dictionary, which this tutorial leaves set to NONE.
-
-In the **mask** dictionary, set
+To also verify over the northwest coast (NWC) and southwest coast (SWC) subregions, in the **mask** dictionary, set:
 
 .. admonition:: File Contents
 
@@ -433,9 +381,7 @@ In the **mask** dictionary, set
          poly = [ "MET_BASE/poly/NWC.poly",
                   "MET_BASE/poly/SWC.poly" ];
 
-To also verify over the northwest coast (NWC) and southwest coast (SWC) subregions.
-
-Set:
+To compute continuous ensemble statistics (ECNT), ranked histogram (RHIST), probability integral transform histogram (PHIST), observation ranks (ORANK), spread-skill variance (SSVAR), and relative position (RELP), set:
 
 .. admonition:: File Contents
 
@@ -449,8 +395,6 @@ Set:
          ssvar = BOTH;
          relp  = BOTH;
       }
-
-To compute continuous ensemble statistics (ECNT), ranked histogram (RHIST), probability integral transform histogram (PHIST), observation ranks (ORANK), spread-skill variance (SSVAR), and relative position (RELP).
 
 Save and close this file.
 
@@ -495,9 +439,10 @@ All of the line types are written to the file ending in **.stat**. The Ensemble-
 
 The STAT file contains all the ASCII output while the **_ecnt.txt**, **_rhist.txt**, **_phist.txt**, **_orank.txt**, **_ssvar.txt**, and **_relp.txt** files contain the same data but sorted by line type. Since so much data can be written for the ORANK line type, we recommend disabling the output of the optional text file using the **output_flag** parameter in the configuration file.
 
-.. important::
+.. note::
 
-   Since the lines of data in these ASCII files are so long, we strongly recommend configuring your text editor to **NOT** use dynamic word wrapping. The files will be much easier to read that way.
+   These ASCII files have very long lines. See the :ref:`line wrapping tip <tutorial_tips_nowrap>`
+   to make them easier to read.
 
 Open up the **ensemble_stat_20100101_120000V_rhist.txt** RHIST file using the text editor of your choice and note the following:
 
@@ -958,7 +903,7 @@ Log files for this run are found in **${METPLUS_TUTORIAL_DIR}/output/PQPF/logs**
 
 .. important::
 
-   Note: The time zone of your computer may not be the same as the time zone you are in. For example, hera uses UTC which is 6 hours ahead of Mountain Daylight Time and 7 hours ahead of Mountain Standard Time (the time zone in Boulder, Colorado).
+   Note: The time zone of your computer may not be the same as the time zone you are in. For example, Ursa uses UTC which is 6 hours ahead of Mountain Daylight Time and 7 hours ahead of Mountain Standard Time (the time zone in Boulder, Colorado).
 
 **Review the Final Configuration File**
 
@@ -975,7 +920,7 @@ End of Session 4 and Additional Exercises
 
 Congratulations! You have completed Session 4!
 
-If you have extra time, you may want to try these additional METplus exercises. The answers are found on the next page.
+If you have extra time, you may want to try these additional METplus exercises. The answers are found in :ref:`Answers to Exercises from Session 4 <session4_exercise_answers>`.
 
 **Exercises for Session 4**
 
@@ -1026,7 +971,7 @@ Review the log file. You should see Pcp-Combine read 3 files and run Grid-Stat c
       DEBUG 1: Creating output file: /path/to/tutorial/output/exercises/accum_3hr/model_applications/precipitation/GridStat_fcstHRRR-TLE_obsStgIV_GRIB/StageIV_grib/bucket/20160904/ST4.2016090418_A03h
       DEBUG 2: Writing output variable "APCP_03" for the "sum" of "APCP/A01".
 
-Go to the next page for the solution to see if you were right!
+Check the solution in :ref:`Answers to Exercises from Session 4 <session4_exercise_answers>` to see if you were right!
 
 **EXERCISE 4.2: input_1hr - Force Pcp-Combine to only use 1 hour accumulation files**
 
@@ -1093,12 +1038,14 @@ Rerun METplus passing in your new custom config file for this exercise keeping i
       DEBUG 1: Creating output file: /path/to/tutorial/output/exercises/input_1hr/model_applications/precipitation/GridStat_fcstHRRR-TLE_obsStgIV_GRIB/StageIV_grib/bucket/20160904/ST4.2016090418_A06h
       DEBUG 2: Writing output variable "APCP_06" for the "sum" of "APCP/A01".
 
-Go to the next page for the solution to see if you were right!
+Check the solution in :ref:`Answers to Exercises from Session 4 <session4_exercise_answers>` to see if you were right!
+
+.. _session4_exercise_answers:
 
 Answers to Exercises from Session 4
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-These are the answers to the exercises from the previous page. Feel free to ask a METplus team member if you have any questions!
+These are the answers to the exercises above. If you have any questions, post them in `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_.
 
 **ANSWER 4.1: accum_3hr - Build a 3 Hour Accumulation Instead of 6**
 

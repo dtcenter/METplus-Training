@@ -8,82 +8,13 @@ During this practical session, you will run the tools indicated below:
 .. figure:: figure/Practical_Session_3.png
    :alt: MET tool workflow highlighting Series-Analysis and Stat-Analysis for Session 3.
 
-You may navigate through this tutorial by using the menu navigation on the left sidebar.
-
-Since you already set up your runtime environment in **Session 1**, you **should** be ready to go! To be sure, run through the following instructions to check that your environment is set correctly.
-
-**Prerequisites: Verify Environment Is Set Correctly**
-
-Before running the tutorial instructions, you will need to ensure that you have a few environment variables set up correctly. If they are not set correctly, the tutorial instructions will not work properly.
-
-**1:** Navigate to your tutorial directory and run the tutorial setup script.
-
-.. important::
-
-  **In the following instructions, change "/path/to" to the directory you chose.**
-
-  **EDIT AFTER COPYING and BEFORE HITTING RETURN!**
-
-.. code-block:: text
-
-   cd /path/to/METplus-|metplus_version|_Tutorial
-   source METplus-|metplus_version|_TutorialSetup.sh
-
-**2:** Check that you have environment variables set correctly. If any of these variables are not set, navigate back to the METplus Setup section of the tutorial.
-
-.. code-block:: text
-
-   echo ${METPLUS_TUTORIAL_DIR}
-   echo ${METPLUS_BUILD_BASE}
-   echo ${MET_BUILD_BASE}
-   echo ${METPLUS_DATA}
-   ls ${METPLUS_TUTORIAL_DIR}
-   ls ${METPLUS_BUILD_BASE}
-   ls ${MET_BUILD_BASE}
-   ls ${METPLUS_DATA}
-
-.. important::
-
-  | **METPLUS_TUTORIAL_DIR** is the location of all of your tutorial work, including configuration files, output data, and any other notes you'd like to keep.
-  | **METPLUS_BUILD_BASE** is the full path to the METplus installation (/path/to/METplus-X.Y)
-  | **MET_BUILD_BASE** is the full path to the MET installation (/path/to/met-X.Y)
-  | **METPLUS_DATA** is the location of the sample test data directory
-
-**3:** Check that the MET applications are in the path:
-
-.. code-block:: text
-
-   which point_stat
-
-.. important::
-
-  You should see the usage statement for Point-Stat. The version number listed should correspond to the version listed in **MET_BUILD_BASE**. If it does not, you will need to either reload the met module, or add **${MET_BUILD_BASE}/bin** to your PATH.
-
-**4:** Check that the correct version of **run_metplus.py** is in your **PATH**:
-
-.. code-block:: text
-
-   which run_metplus.py
-
-.. important::
-
-  If you don't see the full path to script from the shared installation, please set it. It should look the same as the output from this command:
-
-.. code-block:: text
-
-   echo ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-   ls ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-
-See the instructions in Session 1 for more information.
-
-You are now ready to move on to the next section.
-
-.. important::
-
-  If you discover any typos, error in the run commands, incorrect output listed, or any other issues while completing the tutorial, you are encouraged to submit your findings to the METplus team in a `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_. Be sure to provide what session and specific page you encountered the issue on.
-
 MET Tool: Stat-Analysis
 -----------------------
+
+.. important::
+
+  IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step,
+  please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
 
 **Stat-Analysis Functionality**
 
@@ -108,10 +39,11 @@ View the usage statement for Stat-Analysis by simply typing the following:
 
    +------------------------------------------+--------------------------------------------------------------------------+
    | **-lookin path**                         | **Space-separated list of input paths where each is a _TYPE.txt file,    |
-   |                                          | STAT file, or directory which should be searched recursively for         |
-   |                                          | STAT files. Allows the use of wildcards (required).**                    |
+   |                                          | STAT file, directory which should be searched recursively for STAT       |
+   |                                          | files, or a python command to run. Allows the use of wildcards           |
+   |                                          | (required).**                                                            |
    +------------------------------------------+--------------------------------------------------------------------------+
-   | [-out filename]                          | Output path or specific filename to which output should be written       |
+   | [-out file]                              | Output path or specific filename to which output should be written       |
    |                                          | rather than the screen (optional).                                       |
    +------------------------------------------+--------------------------------------------------------------------------+
    | [-tmp_dir path]                          | Override the default temporary directory to be used (optional).          |
@@ -120,9 +52,8 @@ View the usage statement for Stat-Analysis by simply typing the following:
    +------------------------------------------+--------------------------------------------------------------------------+
    | [-v level]                               | Level of logging                                                         |
    +------------------------------------------+--------------------------------------------------------------------------+
-   | **[-config config_file] | [JOB COMMAND LINE]**                                                                      |
+   | **[-config config_file] | [JOB COMMAND LINE]**     (Note: "|" means "or")                                           |
    |                                                                                                                     |
-   | (Note: "|" means "or")                                                                                              |
    +------------------------------------------+--------------------------------------------------------------------------+
    | **[-config config_file]**                | **STATAnalysis config file containing Stat-Analysis jobs to be run.**    |
    +------------------------------------------+--------------------------------------------------------------------------+
@@ -159,7 +90,11 @@ Open up the **STATAnalysisConfig_tutorial** file for editing with your preferred
 
 You will see that most options are left blank, so the tool will use whatever it finds or whatever is specified in the command or job line. If you go down to the **jobs[]** section you will see that it is empty (jobs = [];).
 
-Replace it with the following 2 analysis jobs:
+The first job below will select out only the contingency table count lines (CTC) where the threshold applied is >273.0 over the FULL masking region. This should result in 2 lines, one for pressure levels P850-500 and one for pressure P1050-850. So this job will be aggregating contingency table counts across vertical levels.
+
+The second job will perform the same aggregation as the first. However, it'll dump out the corresponding contingency table statistics derived from the aggregated counts.
+
+Replace the empty **jobs** list with these 2 analysis jobs:
 
 .. admonition:: File Contents
 
@@ -170,11 +105,7 @@ Replace it with the following 2 analysis jobs:
       "-job aggregate_stat -line_type CTC -out_line_type CTS -fcst_thresh >273.0 -vx_mask FULL -interp_mthd NEAREST"
       ];
 
-The first job listed above will select out only the contingency table count lines (CTC) where the threshold applied is >273.0 over the FULL masking region. This should result in 2 lines, one for pressure levels P850-500 and one for pressure P1050-850. So this job will be aggregating contingency table counts across vertical levels.
-
-The second job listed above will perform the same aggregation as the first. However, it'll dump out the corresponding contingency table statistics derived from the aggregated counts.
-
-Close the file and run it on the next page.
+Save and close the file.
 
 Run on Point-Stat Output
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -190,7 +121,7 @@ Now, run Stat-Analysis on the command line using the following command:
 
 The output for these two jobs are printed to the screen.
 
-Try redirecting their output to a file by adding the **-out** command line argument:
+Redirect their output to a file by adding the **-out** command line argument:
 
 .. code-block:: text
 
@@ -202,7 +133,7 @@ Try redirecting their output to a file by adding the **-out** command line argum
 
 The output was written to **aggr_ctc_lines.out**. We'll look at this file in the next section.
 
-Next, try running the first job again, but entirely on the command line without a configuration file:
+Next, run the first job again, but entirely on the command line without a configuration file:
 
 .. code-block:: text
 
@@ -253,9 +184,13 @@ Try re-running this job using **-set_hdr FCST_LEV P1050-500** and **-set_hdr OBS
 Output
 ^^^^^^
 
-On the previous page, we generated the output file **aggr_ctc_lines.out** by using the **-out** command line argument.
+In the previous section, we generated the output file **aggr_ctc_lines.out** by using the **-out** command line argument.
 
 Open that file using the text editor of your choice, and be sure to turn word-wrapping off.
+
+.. code-block:: text
+
+   vi aggr_ctc_lines.out
 
 This file contains the output for the two jobs we ran through the configuration file. The output for each job consists of 3 lines as follows:
 
@@ -306,7 +241,7 @@ Now answer this question about this Stat-Analysis output:
 
 .. important::
 
-  If you get stuck on any of these exercises, you may refer to the exercise answers on the next page. We will return to the Stat-Analysis tool in the future practical sessions.
+  If you get stuck on any of these exercises, you may refer to the exercise answers in the next section. We will return to the Stat-Analysis tool in the future practical sessions.
 
 Exercise Answers
 ^^^^^^^^^^^^^^^^
@@ -368,7 +303,8 @@ METplus Use Case: StatAnalysis
 
 .. important::
 
-   IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step, please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
+  IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step,
+  please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
 
 The StatAnalysis use case utilizes the MET *Stat-Analysis* tool.
 
@@ -438,24 +374,25 @@ The following output file should have been generated:
 
    vi ${METPLUS_TUTORIAL_DIR}/output/StatAnalysis/stat_analysis/12Z/WRF/WRF_2005080712.stat
 
-You will see there are many line types, verification masks, interpolation methods, and thresholds in the filtered file. NOTE: use ``:`` then ``set nowrap`` to be able to easily see the full line
+You will see there are many line types, verification masks, interpolation methods, and thresholds in the filtered file.
 
 A job.out file, set by STAT_ANALYSIS_OUTPUT_TEMPLATE and passed to stat_analysis with the -out argument, is also written to ${METPLUS_TUTORIAL_DIR}/output/StatAnalysis/stat_analysis.
 
-If you look at the log file in **${METPLUS_TUTORIAL_DIR}/output/StatAnalysis/logs**, you will see how the Stat-Analysis command is built and what jobs it is processing. If you want to re-run, you can copy the call to stat_analysis and the path to the -lookin file after the **COMMAND:** (excluding the -config argument) and then everything after -job after "DEBUG 2: Processing Job 1:"
+If you look at the log file in **${METPLUS_TUTORIAL_DIR}/output/StatAnalysis/logs**, you will see how the Stat-Analysis command is built and what jobs it is processing. If you want to re-run, you can copy the call to stat_analysis and the path to the -lookin file after the **COMMAND:** (excluding the -config argument) and then everything after -job after "DEBUG 2: Processing job 1:"
 
 .. admonition:: Sample Output
 
    .. code-block:: text
 
-      COMMAND: /usr/local/met-10.0.0/bin/stat_analysis -lookin /d1/projects/METplus/METplus_Data/met_test/out/grid_stat -config /usr/local/METplus-4.0.0/parm/met_config/STATAnalysisConfig_wrapped
-      OUTPUT: DEBUG 1: Default Config File: /usr/local/met-10.0.0/share/met/config/STATAnalysisConfig_default
-      DEBUG 1: User Config File: /usr/local/METplus-4.0.0/parm/met_config/STATAnalysisConfig_wrapped
-      DEBUG 2: Processing 4 STAT files.
-      DEBUG 2: STAT Lines read = 858
-      DEBUG 2: STAT Lines retained = 136
+      INFO: COMMAND: /d1/projects/MET/MET_releases/MET-13.0.0-rc1/bin/stat_analysis -v 2 -lookin /d1/projects/METplus/METplus_Data.v5.0/met_test/out/grid_stat -config /d1/projects/METplus/releases/METplus-13.0.0-rc1/METplus-13.0.0-rc1/metplus/parm/met_config/STATAnalysisConfig_wrapped -out /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/StatAnalysis/stat_analysis/job.out
+      DEBUG 1: Creating STAT-Analysis output file "/d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/StatAnalysis/stat_analysis/job.out"
+      DEBUG 1: Default Config File: /d1/projects/MET/MET_releases/MET-13.0.0-rc1/share/met/config/STATAnalysisConfig_default
+      DEBUG 1: User Config File: /d1/projects/METplus/releases/METplus-13.0.0-rc1/METplus-13.0.0-rc1/metplus/parm/met_config/STATAnalysisConfig_wrapped
+      DEBUG 2: Using temporary directory: /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/StatAnalysis/tmp
       DEBUG 2:
-      DEBUG 2: Processing Job 1: -job filter -model WRF -fcst_valid_beg 20050807_120000 -fcst_valid_end 20050807_120000 -fcst_valid_hour 120000 -fcst_init_hour 000000 -fcst_init_hour 120000 -fcst_var TMP -obtype ANALYS -dump_row /d1/personal/jensen/tutorial/METplus-4.0.0_Tutorial/output/StatAnalysis/stat_analysis/12Z/WRF/WRF_2005080712.stat
+      DEBUG 2: Processing job 1: -job filter -model WRF -fcst_valid_hour 120000 -fcst_init_hour 000000 -fcst_init_hour 120000 -fcst_var TMP -obtype ANALYS -dump_row /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/StatAnalysis/stat_analysis/12Z/WRF/WRF_2005080712.stat
+      DEBUG 1: Creating dump row output file "/d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/StatAnalysis/stat_analysis/12Z/WRF/WRF_2005080712.stat"
+      DEBUG 2: Job 1 used 136 out of 858 STAT lines.
 
 4. **Copy METplus config file to aggregate statistics, and re-run**
 
@@ -516,12 +453,11 @@ Search on "Computing" and it will take you to this:
 
    .. code-block:: text
 
-      JOB_LIST: -job aggregate_stat -model WRF -fcst_valid_beg 20050807_120000 -fcst_valid_end
-      20050807_120000 -fcst_valid_hour 120000 -fcst_init_hour 000000 -fcst_init_hour 120000 -fcst_var TMP -obtype ANALYS
-      -vx_mask DTC165 -vx_mask DTC166 -obs_thresh >=300 -line_type CTC -out_line_type CTS -out_alpha 0.05000
+      JOB_LIST:      -job aggregate_stat -model WRF -fcst_valid_hour 120000 -fcst_init_hour 000000 -fcst_init_hour 120000 -fcst_var TMP -obtype ANALYS -vx_mask DTC165 -vx_mask DTC166 -obs_thresh >=300 -line_type CTC -out_line_type CTS -out_alpha 0.05000
       DEBUG 2: Computing output for 1 case(s).
       DEBUG 2: For case "", found 2 unique VX_MASK values: DTC165,DTC166
-      COL_NAME: TOTAL BASER BASER_NCL BASER_NCU BASER_BCL BASER_BCU FMEAN FMEAN_NCL FMEAN_NCU FMEAN_BCL FMEAN_BCU ACC ACC_NCL ACC_NCU ACC_BCL ACC_BCU FBIAS FBIAS_BCL FBIAS_BCU PODY PODY_NCL PODY_NCU PODY_BCL PODY_BCU PODN PODN_NCL PODN_NCU PODN_BCL PODN_BCU POFD POFD_NCL POFD_NCU POFD_BCL POFD_BCU FAR FAR_NCL FAR_NCU FAR_BCL FAR_BCU CSI CSI_NCL CSI_NCU CSI_BCL CSI_BCU GSS GSS_BCL GSS_BCU HK HK_NCL HK_NCU HK_BCL HK_BCU HSS HSS_BCL HSS_BCU ODDS ODDS_NCL ODDS_NCU ODDS_BCL ODDS_BCU LODDS LODDS_NCL LODDS_NCU LODDS_BCL LODDS_BCU ORSS ORSS_NCL ORSS_NCU ORSS_BCL ORSS_BCU EDS EDS_NCL EDS_NCU EDS_BCL EDS_BCU SEDS SEDS_NCL SEDS_NCU SEDS_BCL SEDS_BCU EDI EDI_NCL EDI_NCU EDI_BCL EDI_BCU SEDI SEDI_NCL SEDI_NCU SEDI_BCL SEDI_BCU BAGSS BAGSS_BCL BAGSS_BCU CTS: 12420 0.11715 0.11161 0.12292 NA NA 0.14509 0.139 0.15139 NA NA 0.96063 0.95706 0.96391 NA NA 1.23849 NA NA 0.9512 0.94727 0.95485 NA NA 0.96188 0.95837 0.96511 NA NA 0.038121 0.034894 0.041634 NA NA 0.23196 0.22462 0.23947 NA NA 0.73892 0.73112 0.74657 NA NA 0.70576 NA NA 0.91308 0.90125 0.92491 NA NA 0.8275 NA NA 491.84743 380.09404 636.458 NA NA 6.19817 5.94042 6.45592 NA NA 0.99594 0.9949 0.99699 NA NA 0.9544 0.94404 0.96477 NA NA 0.85693 0.84708 0.86678 NA NA 0.96984 0.96086 0.97881 NA NA 0.97212 0.96147 0.9782 NA NA 0.67864 NA NA
+      COL_NAME: TOTAL   BASER BASER_NCL BASER_NCU BASER_BCL BASER_BCU   FMEAN FMEAN_NCL FMEAN_NCU FMEAN_BCL FMEAN_BCU     ACC ACC_NCL ACC_NCU ACC_BCL ACC_BCU   FBIAS FBIAS_BCL FBIAS_BCU   PODY PODY_NCL PODY_NCU PODY_BCL PODY_BCU    PODN PODN_NCL PODN_NCU PODN_BCL PODN_BCU     POFD POFD_NCL POFD_NCU POFD_BCL POFD_BCU     FAR FAR_NCL FAR_NCU FAR_BCL FAR_BCU     CSI CSI_NCL CSI_NCU CSI_BCL CSI_BCU     GSS GSS_BCL GSS_BCU      HK  HK_NCL  HK_NCU HK_BCL HK_BCU    HSS HSS_BCL HSS_BCU      ODDS  ODDS_NCL ODDS_NCU ODDS_BCL ODDS_BCU   LODDS LODDS_NCL LODDS_NCU LODDS_BCL LODDS_BCU    ORSS ORSS_NCL ORSS_NCU ORSS_BCL ORSS_BCU    EDS EDS_NCL EDS_NCU EDS_BCL EDS_BCU    SEDS SEDS_NCL SEDS_NCU SEDS_BCL SEDS_BCU     EDI EDI_NCL EDI_NCU EDI_BCL EDI_BCU    SEDI SEDI_NCL SEDI_NCU SEDI_BCL SEDI_BCU   BAGSS BAGSS_BCL BAGSS_BCU  HSS_EC HSS_EC_BCL HSS_EC_BCU EC_VALUE
+           CTS: 12420 0.11715   0.11161   0.12292        NA        NA 0.14509     0.139   0.15139        NA        NA 0.96063 0.95706 0.96391      NA      NA 1.23849        NA        NA 0.9512  0.94727  0.95485       NA       NA 0.96188  0.95837  0.96511       NA       NA 0.038121 0.034894 0.041634       NA       NA 0.23196 0.22462 0.23947      NA      NA 0.73892 0.73112 0.74657      NA      NA 0.70576      NA      NA 0.91308 0.90125 0.92491     NA     NA 0.8275      NA      NA 491.84743 380.09404  636.458       NA       NA 6.19817   5.94042   6.45592        NA        NA 0.99594   0.9949  0.99699       NA       NA 0.9544 0.94404 0.96477      NA      NA 0.85693  0.84708  0.86678       NA       NA 0.96984 0.96086 0.97881      NA      NA 0.97212  0.96375  0.98048       NA       NA 0.67854        NA        NA 0.92126         NA         NA      0.5
 
 These are the aggregate statistics computed from the summed CTC lines for the DTC165 and DTC166 masking regions for the threshold >=300. If you scroll down further, you will see the same info but for the threshold <300.
 
@@ -541,7 +477,7 @@ Add the following line:
 
       MODEL1_STAT_ANALYSIS_OUT_STAT_TEMPLATE = {fcst_valid_hour?fmt=%H}Z/{MODEL1}/{MODEL1}_{valid?fmt=%Y%m%d%H}.stat
 
-and modify the following line:
+Then modify the following line:
 
 .. admonition:: File Contents
 
@@ -573,6 +509,11 @@ You should see the .stat file now in the stat_analysis/12Z/WRF directory
 MET Tool: Series-Analysis
 -------------------------
 
+.. important::
+
+  IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step,
+  please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
+
 **Series-Analysis Functionality**
 
 The Series-Analysis Tool accumulates statistics separately for each horizontal grid location over a series. Usually, the series is defined as a time series, however any type of series is possible, including a series of vertical levels. This differs from the Grid-Stat tool in that Grid-Stat computes statistics aggregated over a spatial masking region at a single point in time. The Series-Analysis Tool computes statistics for each individual grid point and can be used to quantify how the model performance varies over the domain.
@@ -588,24 +529,26 @@ View the usage statement for Series-Analysis by simply typing the following:
 .. list-table:: Usage: series_analysis
    :widths: auto
 
-   * - **-fcst file_1 ... file_n**
-     - **Gridded forecast files or ASCII file containing a list of file names.**
-   * - **-obs file_1 ... file_n**
-     - **Gridded observation files or ASCII file containing a list of file names.**
-   * - [-both file_1 ... file_n]
-     - **Sets the -fcst and -obs options to the same list of files (e.g. the NetCDF matched pairs files from Grid-Stat).**
+   * - **-fcst file_1 ... file_n | file_list**
+     - **List of gridded forecast files, or an ASCII file containing a list of gridded forecast files**
+   * - **-obs file_1 ... file_n | file_list**
+     - **List of gridded observation files, or an ASCII file containing a list of gridded observation files**
+   * - [-both file_1 ... file_n | file_list]
+     - Sets the -fcst and -obs options to the same set of files
+   * - [-aggr file]
+     - Series-Analysis output file with partial sums and/or contingency table counts to be updated prior to deriving statistics
    * - [-paired]
-     - **Indicates that the -fcst and -obs file lists are already matched up (i.e. the n-th forecast file matches the n-th observation file).**
+     - Indicates that the input -fcst and -obs file lists are already paired
    * - **-out file**
-     - **NetCDF output file name for the computed statistics.**
+     - **NetCDF output file containing computed statistics**
    * - **-config file**
-     - **SeriesAnalysisConfig file containing the desired configuration settings.**
+     - **SeriesAnalysisConfig file containing the desired configuration settings**
    * - [-log file]
      - Outputs log messages to the specified file
    * - [-v level]
-     - Level of logging (optional).
+     - Overrides the default level of logging (2)
    * - [-compress level]
-     - NetCDF compression level (optional).
+     - Overrides the compression level of NetCDF variables (0)
 
 
 At a minimum, the **-fcst**, **-obs** (or **-both**), **-out**, and **-config** settings must be passed in on the command line. All forecast and observation fields must be on a common grid, either by interpolating them prior to running Series-Analysis or by using the regrid dictionary in the configuration file.
@@ -647,7 +590,7 @@ Open up the **SeriesAnalysisConfig_tutorial** file for editing with your preferr
 
    vi SeriesAnalysisConfig_tutorial
 
-Set the **fcst** dictionary to
+To request the GRIB abbreviation for precipitation (**APCP**) accumulated over 3 hours (**A3**), set the **fcst** dictionary to:
 
 .. admonition:: File Contents
 
@@ -662,9 +605,7 @@ Set the **fcst** dictionary to
              ];
           }
 
-To request the GRIB abbreviation for precipitation (**APCP**) accumulated over 3 hours (**A3**).
-
-Delete **obs = fcst;** and insert
+To request the NetCDF variable named **APCP_03** where its two dimensions are the gridded dimensions (**\*,\***), delete **obs = fcst;** and insert:
 
 .. admonition:: File Contents
 
@@ -679,9 +620,7 @@ Delete **obs = fcst;** and insert
              ];
           }
 
-To request the NetCDF variable named **APCP_03** where its two dimensions are the gridded dimensions (**\*,\***).
-
-Look up a few lines above the **fcst** dictionary and set
+To define the categorical thresholds of interest, look up a few lines above the **fcst** dictionary and set the following. By defining this at the top level of config file context, these thresholds will be applied to both the **fcst** and **obs** settings.
 
 .. admonition:: File Contents
 
@@ -689,9 +628,7 @@ Look up a few lines above the **fcst** dictionary and set
 
       cat_thresh = [ >0.0, >=5.0 ];
 
-To define the categorical thresholds of interest. By defining this at the top level of config file context, these thresholds will be applied to both the **fcst** and **obs** settings.
-
-In the **mask** dictionary, set
+To limit the computation of statistics to only those grid points falling inside the NCEP Grid 212 domain, in the **mask** dictionary, set:
 
 .. admonition:: File Contents
 
@@ -699,9 +636,7 @@ In the **mask** dictionary, set
 
       grid = "G212";
 
-To limit the computation of statistics to only those grid points falling inside the NCEP Grid 212 domain.
-
-Set
+To process 10,000 grid points in each pass through the data, set the following. Setting **block_size** larger should make the tool run faster but use more memory.
 
 .. admonition:: File Contents
 
@@ -709,9 +644,7 @@ Set
 
       block_size = 10000;
 
-To process 10,000 grid points in each pass through the data. Setting **block_size** larger should make the tool run faster but use more memory.
-
-In the **output_stats** dictionary, set
+For each line type, you can select statistics to be computed at each grid point over the series. These are the column names from those line types. Here, we select the forecast rate (FHO: F_RATE), observation rate (FHO: O_RATE), number of forecast yes and observation yes (CTC: FY_OY), number of forecast no and observation no (CTC: FN_ON), critical success index (CTS: CSI), and the Gilbert Skill Score (CTS: GSS) for each threshold, along with the root mean squared error (CNT: RMSE). In the **output_stats** dictionary, set:
 
 .. admonition:: File Contents
 
@@ -724,12 +657,12 @@ In the **output_stats** dictionary, set
              mcts   = [];
              cnt    = [ "TOTAL", "RMSE" ];
              sl1l2  = [];
+             sal1l2 = [];
              pct    = [];
              pstd   = [];
              pjc    = [];
              prc    = [];
-
-For each line type, you can select statistics to be computed at each grid point over the series. These are the column names from those line types. Here, we select the forecast rate (FHO: F_RATE), observation rate (FHO: O_RATE), number of forecast yes and observation yes (CTC: FY_OY), number of forecast no and observation no (CTC: FN_ON), critical success index (CTS: CSI), and the Gilbert Skill Score (CTS: GSS) for each threshold, along with the root mean squared error (CNT: RMSE).
+             grad   = [];
 
 Save and close this file.
 
@@ -855,7 +788,8 @@ METplus Use Case: SeriesAnalysis
 
 .. important::
 
-  IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step, please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
+  IMPORTANT NOTE: If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step,
+  please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
 
 The SeriesAnalysis use case utilizes the MET *Series-Analysis* tool.
 
@@ -1060,7 +994,7 @@ Inside the log file all of the configuration options are listed, as well as the 
 
    .. code-block:: text
 
-      /usr/local/met-11.0.0/bin/series_analysis -fcst /d1/personal/user/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/FCST_FILES -obs /d1/personal/user/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/OBS_FILES -out /d1/personal/user/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/2005080700_sa.nc -config /usr/local/METplus-4.0.0/parm/met_config/SeriesAnalysisConfig_wrapped -v 2
+      COMMAND: /d1/projects/MET/MET_releases/MET-13.0.0-rc1/bin/series_analysis -fcst /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/series_analysis_files_fcst_init_20050807000000_valid_ALL_lead_ALL.txt -obs /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/series_analysis_files_obs_init_20050807000000_valid_ALL_lead_ALL.txt -out /d1/personal/user/metplus/METplus-13.0.0_Tutorial/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/2005080700_sa.nc -config /d1/projects/METplus/releases/METplus-13.0.0-rc1/METplus-13.0.0-rc1/metplus/parm/met_config/SeriesAnalysisConfig_wrapped -v 2
 
 Note that the forecast and observation list files were passed at runtime, rather than individual files.
 
@@ -1095,7 +1029,7 @@ The successful run of that command should produce an image. View it with the fol
 
 .. code-block:: text
 
-   display ${METPLUS_TUTORIAL_DIR}/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/2005080700_RMSE.ps
+   gv ${METPLUS_TUTORIAL_DIR}/output/SeriesAnalysis/met_tool_wrapper/SeriesAnalysis/2005080700_RMSE.ps
 
 .. figure:: figure/2005080700_RMSE.png
    :alt: Series-Analysis root mean squared error plotted at each grid point.

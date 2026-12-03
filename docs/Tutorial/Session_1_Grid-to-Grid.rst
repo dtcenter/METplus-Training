@@ -91,14 +91,14 @@ Run Sum Command
 
 Since PCP-Combine performs a simple operation and reformatting step, no configuration file is needed.
 
-Start by making an output directory for PCP-Combine and changing directories:
+1. Start by making an output directory for PCP-Combine and changing directories:
 
 .. code-block:: text
 
   mkdir -p ${METPLUS_TUTORIAL_DIR}/output/met_output/pcp_combine
   cd ${METPLUS_TUTORIAL_DIR}/output/met_output/pcp_combine
 
-Now let's run PCP-Combine twice using some sample data that's included with the MET tarball:
+2. Now let's run PCP-Combine twice using some sample data that's included with the MET tarball:
 
 .. code-block:: text
 
@@ -1122,8 +1122,8 @@ The format of the CTC, CTS, CNT, and SL1L2 ASCII files will be covered for the P
 
 .. note::
 
-  Since the lines of data in these ASCII files are so long, we strongly recommend configuring your text editor to **NOT** use dynamic word wrapping. The files will be
-  much easier to read that way.
+  These ASCII files have very long lines. See the :ref:`line wrapping tip <tutorial_tips_nowrap>`
+  to make them easier to read.
 
 Execute the following command to view the NetCDF output of Grid-Stat:
 
@@ -1172,7 +1172,7 @@ Change to the ${METPLUS_TUTORIAL_DIR}.
 
   cd ${METPLUS_TUTORIAL_DIR}
 
-Review the use case configuration file: GridStat.conf
+1. **Review the use case configuration file: GridStat.conf**
 
 Open the file and look at all of the configuration variables that are defined. This use-case shows a simple example of running Grid-Stat on 3-hour accumulated precipitation forecasts from WRF to Stage II quantitative precipitation estimates.
 
@@ -1220,7 +1220,7 @@ Paths in GridStat.conf may reference other config options defined in a different
 
 where **INPUT_BASE** is set in the tutorial.conf configuration file. METplus config variables can reference other config variables even if they are defined in a config file that is read afterwards.
 
-Run the use case:
+2. **Run the use case:**
 
 .. code-block::
 
@@ -1237,7 +1237,7 @@ METplus is finished running when control returns to your terminal console and yo
 
       INFO: METplus has successfully finished running as user <username>(<uid>).
 
-Review the output files:
+3. **Review the output files:**
 
 You should have output files in the following directories:
 
@@ -1255,7 +1255,7 @@ Take a look at some of the files to see what was generated. Beyond the .stat fil
 
   less ${METPLUS_TUTORIAL_DIR}/output/GridStat/met_tool_wrapper/GridStat/GridStat/2005080700/grid_stat_WRF_APCP_vs_MC_PCP_APCP_03_120000L_20050807_120000V.stat
 
-Review the log output:
+4. **Review the log output:**
 
 Log files for this run are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat/logs**. The filename contains a timestamp of the current day.
 
@@ -1263,7 +1263,7 @@ Log files for this run are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat/lo
 
   ls -1 ${METPLUS_TUTORIAL_DIR}/output/GridStat/logs/metplus.log.*
 
-Review the Final Configuration File
+5. **Review the Final Configuration File**
 
 The final configuration files are found in **${METPLUS_TUTORIAL_DIR}/output/GridStat**. Like the log output, the final configuration file will contain a timestamp of the time that the METplus command was executed. These configuration files will contain all of the configuration variables used in the run.
 
@@ -1287,7 +1287,7 @@ If you have extra time, you may want to try these additional METplus exercises. 
 Exercise 1.1: Run a Model_Application Use-Case
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Explore the types of model_applications available
+1. **Explore the types of model_applications available**
 
 .. code-block::
 
@@ -1297,7 +1297,7 @@ You will see many subdirectories with multiple files ending in .conf. The naming
 
 For example, ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf is running Grid-Stat on GFS forecasts and GFS analysis files and using NCEP climatology to compute statistics for multiple fields.
 
-Review the configuration file.
+2. **Review the configuration file.**
 
 .. code-block::
 
@@ -1316,7 +1316,7 @@ Note how the use of BOTH to specify the forecast field and observation/analysis 
    BOTH_VAR4_NAME = PRMSL
    BOTH_VAR4_LEVELS = Z0
 
-Run run_metplus.py on this use-case
+3. **Run run_metplus.py on this use-case**
 
 .. code-block::
 
@@ -1325,7 +1325,7 @@ Run run_metplus.py on this use-case
   ${METPLUS_TUTORIAL_DIR}/tutorial.conf \
   config.OUTPUT_BASE=${METPLUS_TUTORIAL_DIR}/output/GridStat_climo
 
-Inspect the output. Note metplus_final.conf indicates the subdirectories under ${METPLUS_TUTORIAL_DIR} where the data were written out.
+4. **Inspect the output. Note metplus_final.conf indicates the subdirectories under ${METPLUS_TUTORIAL_DIR} where the data were written out.**
 
 .. code-block::
 
@@ -1336,13 +1336,13 @@ Exercise 1.2: Add_RH - Add another field to grid_stat
 
 Modify the METplus configuration files to add relative humidity (RH) at pressure levels 500 and 250 (P500 and P250) to the output.
 
-Copy the GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf configuration file and rename it to GridStat_add_rh.conf for this exercise.
+1. **Copy the GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf configuration file and rename it to GridStat_add_rh.conf for this exercise.**
 
 .. code-block::
 
   cp ${METPLUS_BUILD_BASE}/parm/use_cases/model_applications/medium_range/GridStat_fcstGFS_obsGFS_climoNCEP_MultiField.conf ${METPLUS_TUTORIAL_DIR}/user_config/GridStat_add_rh.conf
 
-Open GridStat_add_rh.conf with an editor and add the extra information.
+2. **Open GridStat_add_rh.conf with an editor and add the extra information.**
 
 .. code-block::
 
@@ -1354,7 +1354,7 @@ Open GridStat_add_rh.conf with an editor and add the extra information.
 
   Hint: Since the RH data has no climatology, you must also add an additional output line type. Both of the specified output line types (SAL1L2 and VAL1L2) require climatology. An example of an additional output line type is to add the following: ``GRID_STAT_OUTPUT_FLAG_SL1L2 = STAT``
 
-Rerun METplus passing in your new custom config file for this exercise
+3. **Rerun METplus passing in your new custom config file for this exercise**
 
 .. code-block::
 
@@ -1406,7 +1406,7 @@ Exercise 1.3: log_boost - Change the Logging Settings
 
 Modify the METplus configuration files to change the logging settings to see what is available.
 
-Copy the tutorial.conf file to create a new custom configuration file and name it tutorial_logging.conf for this exercise.
+1. **Copy the tutorial.conf file to create a new custom configuration file and name it tutorial_logging.conf for this exercise.**
 
 .. code-block::
 
@@ -1425,7 +1425,7 @@ Open **tutorial_logging.conf** with an editor and change **OUTPUT_BASE** to a ne
 
 The settings in :ref:`Log Configurations <session1_log_configurations>` below describe different logging configurations you can change. Play around with changing these settings and see how it affects the log output. You can refer to ${METPLUS_BUILD_BASE}/parm/metplus_config/defaults.conf to see all possible configurations that affect logging.
 
-Rerun the GridStat.conf use case passing in your new custom config file
+2. **Rerun the GridStat.conf use case passing in your new custom config file**
 
 .. code-block::
 
@@ -1433,7 +1433,7 @@ Rerun the GridStat.conf use case passing in your new custom config file
   ${METPLUS_BUILD_BASE}/parm/use_cases/met_tool_wrapper/GridStat/GridStat.conf \
   ${METPLUS_TUTORIAL_DIR}/user_config/tutorial_logging.conf
 
-Review the log output to see how things have changed from these settings
+3. **Review the log output to see how things have changed from these settings**
 
 .. code-block::
 
@@ -1522,7 +1522,7 @@ Review the list of file paths and configure an Example wrapper use case to loop 
 * /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.20220112/12/atmos/gfs.t12z.pgrb2.0p25.f002
 * /scratch1/NCEPDEV/rstprod/com/gfs/prod/gfs.20220112/12/atmos/gfs.t12z.pgrb2.0p25.f003
 
-Copy the Example_timing.conf you created in :ref:`Modify Timing Control in Example.conf <mod_time_ctrl>` and modify it to set the appropriate settings.
+1. Copy the Example_timing.conf you created in :ref:`Modify Timing Control in Example.conf <mod_time_ctrl>` and modify it to set the appropriate settings.
 
 .. code-block::
 
@@ -1543,7 +1543,7 @@ Copy the Example_timing.conf you created in :ref:`Modify Timing Control in Examp
   * The forecast lead hour in the file names contain 3 digits. Use **%3H** as the format (**fmt**) to force at least 3 digits.
   * Refer to another use case configuration file or the METplus User's Guide if needed.
 
-Run the use case and verify that the results are as expected.
+2. **Run the use case and verify that the results are as expected.**
 
 .. code-block::
 

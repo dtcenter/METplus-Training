@@ -11,82 +11,6 @@ During this practical session, you will run the tools indicated below:
    :alt: MET tools used in practical session 2
    :align: center
 
-You may navigate through this tutorial by using the menu navigation on the left sidebar.
-
-Since you already set up your runtime environment in **Session 1**, you **should** be ready to go! To be sure, run through the following instructions to check that your environment is set correctly.
-
-**Prerequisites: Verify Environment Is Set Correctly**
-
-Before running the tutorial instructions, you will need to ensure that you have a few environment variables set up correctly. If they are not set correctly, the tutorial instructions will not work properly.
-
-**1:** Navigate to your tutorial directory and run the tutorial setup script.
-
-.. important::
-
-  **In the following instructions, change "/path/to" to the directory you chose.**
-
-  **EDIT AFTER COPYING and BEFORE HITTING RETURN!**
-
-.. code-block::
-
-  cd /path/to/METplus-|metplus_version|_Tutorial
-  source METplus-|metplus_version|_TutorialSetup.sh
-
-**2:** Check that you have environment variables set correctly. If any of these variables are not set, navigate back to the METplus Setup section of the tutorial.
-
-.. code-block::
-
-  echo ${METPLUS_TUTORIAL_DIR}
-  echo ${METPLUS_BUILD_BASE}
-  echo ${MET_BUILD_BASE}
-  echo ${METPLUS_DATA}
-  ls ${METPLUS_TUTORIAL_DIR}
-  ls ${METPLUS_BUILD_BASE}
-  ls ${MET_BUILD_BASE}
-  ls ${METPLUS_DATA}
-
-.. important::
-
-  | **METPLUS_TUTORIAL_DIR** is the location of all of your tutorial work, including configuration files, output data, and any other notes you'd like to keep.
-  | **METPLUS_BUILD_BASE** is the full path to the METplus installation (/path/to/METplus-X.Y)
-  | **MET_BUILD_BASE** is the full path to the MET installation (/path/to/met-X.Y)
-  | **METPLUS_DATA** is the location of the sample test data directory
-
-**3:** Check that the MET applications are in the path:
-
-.. code-block::
-
-  which point_stat
-
-.. important::
-
-  You should see the usage statement for Point-Stat. The version number listed should correspond to the version listed in **MET_BUILD_BASE**. If it does not, you will need to either reload the met module, or add **${MET_BUILD_BASE}/bin** to your PATH.
-
-**4:** Check that the correct version of **run_metplus.py** is in your **PATH**:
-
-.. code-block::
-
-  which run_metplus.py
-
-.. important::
-
-  If you don't see the full path to script from the shared installation, please set it. It should look the same as the output from this command:
-
-.. code-block::
-
-  echo ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-  ls ${METPLUS_BUILD_BASE}/ush/run_metplus.py
-
-See the instructions in Session 1 for more information.
-
-You are now ready to move on to the next section.
-
-.. important::
-
-  If you discover any typos, error in the run commands, incorrect output listed, or any other issues while completing the tutorial, you are encouraged to submit your 
-  findings to the METplus team in a `GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_. Be sure to provide what session and specific page you 
-  encountered the issue on.
-
 MET Tool: PB2NC
 ---------------
 
@@ -134,7 +58,7 @@ View the usage statement for PB2NC by simply typing the following:
      - List available observation variables by message type (no output file)
    * - [-dump path]
      - Dump entire contents of PrepBufr file to directory
-   * - [-vars var]
+   * - [-obs_var var]
      - Sets the variable list to be saved from input BUFR files
    * - [-log file]
      - Outputs log messages to the specified file
@@ -143,11 +67,9 @@ View the usage statement for PB2NC by simply typing the following:
    * - [-compress level]
      - NetCDF file compression
 
-
 At a minimum, the input **prepbufr_file**, the output **netcdf_file**, and the configuration **config_file** must be passed in on the command line. Also, you may use the **-pbfile** command line argument to run PB2NC using multiple input PrepBufr files, likely adjacent in time.
 
 When running PB2NC on a new dataset, users are advised to run with the **-index** option to list the observation variables that are present in that file.
-
 
 Configure
 ^^^^^^^^^
@@ -177,15 +99,13 @@ The configurable items for PB2NC are used to filter out the PrepBufr observation
 
 For this tutorial, edit the **PB2NCConfig_tutorial_run1** file as follows:
 
-Set:
+Message types are described in the `table of entries for PrepBufr message types <http://www.emc.ncep.noaa.gov/mmb/data_processing/prepbufr.doc/table_1.htm>`_. To retain only the ADPUPA and ADPSFC message types, set:
 
 .. code-block:: text
 
    message_type = [ "ADPUPA", "ADPSFC" ];
 
-to retain only those 2 message types. Message types are described in: `table of entries for PrepBufr message types <http://www.emc.ncep.noaa.gov/mmb/data_processing/prepbufr.doc/table_1.htm>`_.
-
-Set:
+To retain only observations within 1800 seconds (30 minutes) of the file time, set:
 
 .. code-block:: text
 
@@ -194,9 +114,7 @@ Set:
       end =  1800;
    }
 
-so that only observations within 1800 seconds (30 minutes) of the file time will be retained.
-
-Set:
+To retain only those observations residing within NCEP Grid 212, on which the forecast data resides, set:
 
 .. code-block:: text
 
@@ -205,15 +123,11 @@ Set:
       poly = "";
    }
 
-to retain only those observations residing within NCEP Grid 212, on which the forecast data resides.
-
-Set:
+To retain observations for specific humidity, temperature, the u-component of wind, and the v-component of wind and to derive observation values for wind speed and relative humidity, set:
 
 .. code-block:: text
 
    obs_bufr_var = [ "QOB", "TOB", "UOB", "VOB", "D_WIND", "D_RH" ];
-
-to retain observations for specific humidity, temperature, the u-component of wind, and the v-component of wind and to derive observation values for wind speed and relative humidity.
 
 While we are requesting these observation variable names from the input file, the following corresponding strings will be written to the output file: SPFH, TMP, UGRD, VGRD, WIND, RH. This mapping of input PrepBufr variable names to output variable names is specified by the **obs_prepbufr_map** config file entry. This enables the new features in the current version of MET to be backward compatible with earlier versions.
 
@@ -324,15 +238,13 @@ Open up the **PB2NCConfig_tutorial_run2** file and edit it as follows:
 
   vi PB2NCConfig_tutorial_run2
 
-Set:
+To retain all message types, set:
 
 .. code-block:: text
 
    message_type = [];
 
-to retain all message types.
-
-Set:
+To retain only observations 12.5 minutes before and 12.5 minutes after the top of the hour (25*30 = 750 seconds), set:
 
 .. code-block:: text
 
@@ -341,15 +253,11 @@ Set:
       end =  25*30;
    }
 
-so that only observations 12.5 minutes before and 12.5 minutes after the top of the hour are retained (25*30 = 750 seconds).
-
-Set:
+To retain only the observations marked "Good" by the NCEP quality control system, set:
 
 .. code-block:: text
 
    quality_mark_thresh = 1;
-
-to retain only the observations marked "Good" by the NCEP quality control system.
 
 Next, run PB2NC again but change the output name using the following command:
 
@@ -508,12 +416,14 @@ View the usage statement for ASCII2NC by simply typing the following:
 .. list-table:: Usage: ascii2nc
    :widths: auto
 
-   * - **ascii_file1 [...]**
+   * - **input1 [...]**
      - **One or more input ASCII path/filename**
    * - **netcdf_file**
      - **Output NetCDF path/filename**
-   * - [-format ASCII_format]
-     - Set to **met_point**, **little_r**, **surfrad**, **wwsis**, **airnowdaily_v2**, **airnowhourlyaqobs**, **airnowhourly**, **ndbc_standard**, **aeronet**, **aeronetv2**, **aeronetv3**, or **python**
+   * - [-inputrx reg_exp]
+     - overrides the default regular expression (.*) when searching directories for input files
+   * - [-format type]
+     - Set to **met_point**, **little_r**, **surfrad**, **wwsis**, **airnowdaily_v2**, **airnowhourlyaqobs**, **airnowhourly**, **ndbc_standard**, **ismn**, **iabp**, **uscrn**, **aeronet**, **aeronetv2**, **aeronetv3**, or **python**
    * - [-config file]
      - Configuration file to specify how observation data should be summarized
    * - [-mask_grid string]
@@ -526,9 +436,12 @@ View the usage statement for ASCII2NC by simply typing the following:
      - Outputs log messages to the specified file
    * - [-v level]
      - Level of logging
+   * - [-valid_beg time]
+     - Sets the beginning of the processed data time window in YYYYMMDD[_HH[MMSS]]
+   * - [-valid_end time]
+     - Sets the end of the processed data time window in YYYYMMDD[_HH[MMSS]]
    * - [-compress level]
      - NetCDF compression level
-
 
 At a minimum, the input **ascii_file** and the output **netcdf_file** must be passed on the command line. ASCII2NC interrogates the data to determine its format, but the user may explicitly set it using the **-format** command line option. The **-mask_grid**, **-mask_poly**, and **-mask_sid** options can be used to filter observations spatially.
 
@@ -602,162 +515,6 @@ Use the **plot_point_obs** to plot the locations, increasing the level of verbos
 
 Next, we'll use the NetCDF output of PB2NC and ASCII2NC to perform Grid-to-Point verification using the Point-Stat tool.
 
-METplus Use Case: ASCII2NC with Python Embedding
-------------------------------------------------
-
-.. important::
-
-  If you are returning to the tutorial, you must source the tutorial setup script before running the following instructions. If you are unsure if you have done this step, 
-  please navigate to the :ref:`Verify Environment Is Set Correctly <verif_env_set_correct>` page.
-
-This use case utilizes the MET *ASCII2NC* tool to demonstrate Python Embedding. Python embedding is a novel capability within METplus that allows a user to place a Python script into a METplus workflow. For example, if a user has a data format that is unsupported by the MET tools then a user could write their own Python file reader, and hand off the data to the MET tools within a workflow.
-
-The data utilized in this use case are the sample upper-air (ADPUPA) point observations in ASCII format that were used in the ASCII2NC section above.
-
-| **Optional**: Refer to the `MET Users Guide <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/index.html>`_ for a description of the MET tools used in this use case.
-| **Optional**: Refer to the `MET Users Guide Appendix F: Python Embedding <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/appendixF.html>`_ for details on how Python embedding works for MET tools.
-| **Optional**: Refer to the `METplus Config Glossary <https://metplus.readthedocs.io/en/|metplus_branch|/Users_Guide/glossary.html>`_ section of the METplus Users Guide for a reference to METplus variables used in this use case.
-
-1. **View the template Python Embedding scripts available with MET**
-
-MET includes example scripts for reading point data and gridded data (all in ASCII format). These can be used by users as a jumping-off point for developing their own Python embedding scripts, and are also used by this use case and other METplus use cases that demonstrate Python Embedding.
-
-.. code-block::
-
-  ls -1 ${MET_BUILD_BASE}/share/met/python
-
-.. admonition:: Sample Output
-
-   .. code-block:: text
-
-      derive_WRF_semilatlon.py
-      met_point_obs_nc.py
-      met_point_obs.py
-      read_ascii_mpr.py
-      read_ascii_numpy_grid.py
-      read_ascii_numpy.py
-      read_ascii_point.py
-      read_ascii_xarray.py
-      read_met_point_obs.py
-
-In this use case, *read_ascii_point.py* is used to read the sample upper-air point observations and serve them to ASCII2NC to format into the MET 11-column netCDF format.
-
-2. **Inspect a sample of the upper-air point observations being read with Python.**
-
-.. code-block::
-
-  head -3 ${METPLUS_DATA}/met_test/data/sample_obs/ascii/sample_ascii_obs.txt
-
-These data are already in the 11-column format that MET requires, so using Python Embedding is fairly straightforward. If your data do not follow this format, some pre-processing of the data will be required to align your data to the required format. To learn more about what the 11 columns are and what MET expects each column to represent, please reference `this table <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/reformat_point.html#table-reformat-point-ascii2nc-format>`_ from the MET users guide.
-
-3. **Inspect the Python Embedding script being used in this use case**
-
-.. code-block::
-
-  less ${MET_BUILD_BASE}/share/met/python/read_ascii_point.py
-
-Since the sample data are point data, the Python module *Pandas* is utilized to read the ASCII data, assign column names that match the MET 11-column format, and then pass the data to the MET ASCII2NC tool.
-
-4. **Run the ASCII2NC Python Embedding use case:**
-
-.. code-block::
-
-  run_metplus.py \
-  ${METPLUS_BUILD_BASE}/parm/use_cases/met_tool_wrapper/ASCII2NC/ASCII2NC_python_embedding.conf \
-  ${METPLUS_TUTORIAL_DIR}/tutorial.conf \
-  config.OUTPUT_BASE=${METPLUS_TUTORIAL_DIR}/output/ASCII2NC_python_embedding
-
-This command utilizes the METplus wrappers to execute a Python script to read in the ASCII data and pass them off to ASCII2NC to write to a netCDF file. While the Python script called here is simply for demonstration purposes, your Python script could serve to perform various data manipulation and formatting, or reading of proprietary or unsupported file formats to end up with a netCDF file compatible with the MET tools.
-
-5. **Review the Output Files**
-
-.. code-block::
-
-  ls ${METPLUS_TUTORIAL_DIR}/output/ASCII2NC_python_embedding/met_tool_wrapper/ASCII2NC
-
-You should see the output netCDF file (*ascii2nc_python.nc*), which conforms to the 11-column format required by the MET tools.
-
-6. **Let's Write Some Python!**
-
-Copy the METplus use case configuration file to your current working directory:
-
-.. code-block::
-
-  cp ${METPLUS_BUILD_BASE}/parm/use_cases/met_tool_wrapper/ASCII2NC/ASCII2NC_python_embedding.conf ${METPLUS_TUTORIAL_DIR}
-
-Copy the Python Embedding script to your current working directory and rename it to my_ascii_point.py:
-
-.. code-block::
-
-  cp ${MET_BUILD_BASE}/share/met/python/read_ascii_point.py ${METPLUS_TUTORIAL_DIR}/my_ascii_point.py
-
-Open the Python Embedding script in a text editor of your choice, and add the following on line 7 of the file (make sure the indentation matches the previous line):
-
-.. code-block::
-
-  vi ${METPLUS_TUTORIAL_DIR}/my_ascii_point.py
-
-Add on line 7:
-
-.. admonition:: File Contents
-
-   .. code-block:: text
-
-      print("HELLO! CREATING PANDAS DATAFRAME OF POINT OBS.")
-
-Save the Python Embedding script.
-
-7. **Modify the METplus Use Case Configuration File to Use Your Python Script**
-
-Open the METplus use case file in a text editor of your choice and modify line 43 to use your Python script:
-
-.. code-block::
-
-  vi ${METPLUS_TUTORIAL_DIR}/ASCII2NC_python_embedding.conf
-
-Change line 43 to:
-
-.. admonition:: File Contents
-
-   .. code-block:: text
-
-      ASCII2NC_INPUT_TEMPLATE = "{ENV[METPLUS_TUTORIAL_DIR]}/my_ascii_point.py {INPUT_BASE}/met_test/data/sample_obs/ascii/sample_ascii_obs.txt"
-
-The Python script contains an import of met_point_obs. This is found automatically by the read_ascii_point.py script because it is in the same share/met/python directory. Since you are calling my_ascii_point.py from your tutorial directory, you will have to set the PYTHONPATH to include the share/met/python directory so the import succeeds.
-
-**Set PYTHONPATH in the [user_env_vars] section of the METplus configuration file.**
-
-Add the following to the very end of ${METPLUS_TUTORIAL_DIR}/ASCII2NC_python_embedding.conf:
-
-.. admonition:: File Contents
-
-   .. code-block:: text
-
-      [user_env_vars]
-      PYTHONPATH={MET_INSTALL_DIR}/share/met/python:$PYTHONPATH
-
-Save the METplus use case configuration file.
-
-8. **Re-run the Use Case, and See If Your Python Code Is Used**
-
-.. code-block::
-
-  run_metplus.py \
-  ${METPLUS_TUTORIAL_DIR}/ASCII2NC_python_embedding.conf \
-  ${METPLUS_TUTORIAL_DIR}/tutorial.conf \
-  config.OUTPUT_BASE=${METPLUS_TUTORIAL_DIR}/output/ASCII2NC_python_embedding
-
-9. **Look for Your Python Print Statement In the METplus Log File**
-
-The 2nd last log message printed to the screen will contain the full path to the log file that was created for this run. Copy this path and run less to view the log file. It will look something like this:
-
-.. code-block::
-
-  less ${METPLUS_TUTORIAL_DIR}/output/ASCII2NC_python_embedding/logs/metplus.log.YYYYMMDDHHMMSS
-
-(NOTE: Replace YYYYMMDDHHMMSS with the time and date appended to the log file from the run in step 8). You should see the print statement written to the log file, showing that your modifications were used by METplus and ASCII2NC!
-
-
 MET Tool: Point-Stat
 --------------------
 
@@ -782,24 +539,25 @@ View the usage statement for Point-Stat by simply typing the following:
    :widths: auto
 
    * - fcst_file
-     - Input gridded file path/name
+     - Gridded forecast file containing the field(s) to be verified (required)
    * - obs_file
-     - Input NetCDF observation file path/name
+     - Observation file in NetCDF format containing the verifying point observations (required)
    * - config_file
-     - Configuration file
+     - PointStatConfig file containing the desired configuration settings (required)
+   * - [-ugrid_config config_file]
+     - UGridConfig file containing the desired configuration settings for unstructured grid (required only for UGrid)
    * - [-point_obs file]
-     - Additional NetCDF observation files to be used (optional)
+     - Additional NetCDF point observation files to be used (optional)
    * - [-obs_valid_beg time]
      - Sets the beginning of the matching time window in YYYYMMDD[_HH[MMSS]] format (optional)
    * - [-obs_valid_end time]
      - Sets the end of the matching time window in YYYYMMDD[_HH[MMSS]] format (optional)
    * - [-outdir path]
-     - Overrides the default output directory (optional)
+     - Overrides the default output directory (.) (optional)
    * - [-log file]
      - Outputs log messages to the specified file (optional)
    * - [-v level]
-     - Level of logging (optional)
-
+     - Overrides the default level of logging (2) (optional)
 
 At a minimum, the input gridded **fcst_file**, the input NetCDF **obs_file** (output of PB2NC, ASCII2NC, MADIS2NC, and LIDAR2NC, *last two not covered in these exercises*), and the configuration **config_file** must be passed in on the command line. You may use the **-point_obs** command line argument to specify additional NetCDF observation files to be used.
 
@@ -838,7 +596,7 @@ Next, open up the **PointStatConfig_tutorial_run1** file for editing and modify 
 
   vi PointStatConfig_tutorial_run1
 
-Set:
+To verify temperature over two different pressure ranges against ADPUPA observations using the thresholds specified, set:
 
 .. code-block:: text
 
@@ -854,17 +612,13 @@ Set:
    }
    obs = fcst;
 
-to verify temperature over two different pressure ranges against ADPUPA observations using the thresholds specified.
-
-Set:
+To compute confidence intervals using both a 5% and a 10% significance level (i.e. 95% and 90% confidence intervals), set:
 
 .. code-block:: text
 
    ci_alpha = [ 0.05, 0.10 ];
 
-to compute confidence intervals using both a 5% and a 10% significance level (i.e. 95% and 90% confidence intervals).
-
-Set:
+Setting a line type to **STAT** causes those lines to only be written to the output **.stat** file, while setting it to **BOTH** causes them to be written to both the **.stat** file and the optional **LINE_TYPE.txt** file. To output the forecast-hit-observation (FHO) counts, contingency table counts (CTC), contingency table statistics (CTS), continuous statistics (CNT), partial sums (SL1L2), economic cost/loss value (ECLV), and the matched pair data (MPR) line types, with SL1L2 and CTS written only to the **.stat** file, set:
 
 .. code-block:: text
 
@@ -879,24 +633,25 @@ Set:
       sal1l2 = NONE;
       vl1l2  = NONE;
       val1l2 = NONE;
+      vcnt   = NONE;
       pct    = NONE;
       pstd   = NONE;
       pjc    = NONE;
       prc    = NONE;
       ecnt   = NONE;
+      orank  = NONE;
+      rps    = NONE;
       eclv   = BOTH;
       mpr    = BOTH;
+      seeps  = NONE;
+      seeps_mpr = NONE;
    }
 
-to indicate that the forecast-hit-observation (FHO) counts, contingency table counts (CTC), contingency table statistics (CTS), continuous statistics (CNT), partial sums (SL1L2), economic cost/loss value (ECLV), and the matched pair data (MPR) line types should be output. Setting SL1L2 and CTS to **STAT** causes those lines to only be written to the output **.stat** file, while setting others to **BOTH** causes them to be written to both the **.stat** file and the optional **LINE_TYPE.txt** file.
-
-Set:
+To customize the output file names for this run, set:
 
 .. code-block:: text
 
    output_prefix = "run1";
-
-to customize the output file names for this run.
 
 Note that in the **mask** dictionary, the **grid** entry is set to **FULL**. This instructs Point-Stat to compute statistics over the entire input model domain. Setting **grid** to **FULL** has this special meaning.
 
@@ -919,57 +674,28 @@ Run the following command line:
 
 Point-Stat is now performing the verification tasks we requested in the configuration file. It should take less than a minute to run. You should see several status messages printed to the screen to indicate progress.
 
-If you receive a syntax error such as the one listed below, review PointStatConfig_tutorial_run1 for an extra comma after the "}" on line number 59
-
-.. admonition:: File Contents
-
-   .. code-block:: text
-
-      cat_thresh = [ >273.0 ];
-      }, <---Remove the comma
-
-.. code-block:: text
-
-   DEBUG 1: Default Config File: /usr/local/met-9.0/share/met/config/PointStatConfig_default
-   DEBUG 1: User Config File: PointStatConfig_tutorial_run1
-   ERROR  :
-   ERROR  : yyerror() -> syntax error in file "/tmp/met_config_26760_0"
-   ERROR  :
-   ERROR  :    line   = 59
-   ERROR  :
-   ERROR  :    column = 0
-   ERROR  :
-   ERROR  :    text   = "]"
-   ERROR  :
-   ERROR  :
-   ERROR  :    ];
-   ERROR  : _____
-   ERROR  :
-
 Now try rerunning the command listed above, but increase the verbosity level to 3 (**-v 3**).
 
 Notice the more detailed information about which observations were used for each verification task. If you run Point-Stat and get fewer matched pairs than you expected, try using the **-v 3** option to see why the observations were rejected.
 
-.. important::
+.. _point_stat_verbosity_tip:
 
-  Users often write MET-Help to ask why they got zero matched pairs from Point-Stat. The first step is always rerunning Point-Stat using verbosity level 3 or higher to
+.. note::
+
+  Users often post in `METplus GitHub Discussions <https://github.com/dtcenter/METplus/discussions>`_ to ask why they got zero matched pairs from Point-Stat. The first step is always rerunning Point-Stat using verbosity level 3 or higher to
   list the counts of reasons for why observations were not used!
+
+.. _point_stat_output:
 
 Output
 ^^^^^^
 
 The output of Point-Stat is one or more ASCII files containing statistics summarizing the verification performed. Since we wrote output to the current directory, it should now contain 6 ASCII files that begin with the **point_stat_** prefix, one each for the FHO, CTC, CNT, ECLV, and MPR types, and a sixth for the STAT file. The STAT file contains all of the output statistics while the other ASCII files contain the exact same data organized by line type.
 
-.. important::
+.. note::
 
-  Since the lines of data in these ASCII files are so long, we strongly recommend configuring your text editor to **NOT** use dynamic word wrapping. The files will be much easier to read that way:
-
-  * In the **kwrite** editor, select **Settings->Configure Editor**, de-select **Dynamic Word Wrap** and click **OK**.
-  * In the **vi** editor, type the command **:set nowrap**. To set this as the default behavior, run the following command:
-
-    .. code-block:: text
-
-      echo "set nowrap" >> ~/.exrc
+  These ASCII files have very long lines. See the :ref:`line wrapping tip <tutorial_tips_nowrap>`
+  to make them easier to read.
 
 Open up the **point_stat_run1_360000L_20070331_120000V_ctc.txt** CTC file using the text editor of your choice and note the following:
 
@@ -1007,7 +733,7 @@ Close that file, open up the **point_stat_run1_360000L_20070331_120000V_cnt.txt*
 
 * The columns prior to **LINE_TYPE** contain the same data as the previous file we viewed.
 * The **LINE_TYPE** column indicates that these are **CNT** continuous lines.
-* The remaining columns contain continuous statistics derived from the raw forecast/observation pairs. See the CNT OUTPUT FORMAT section in the `Point-Stat section <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/point-stat.html>`_ of the **MET User's Guide** for a thorough description of the output.
+* The remaining columns contain continuous statistics derived from the raw forecast/observation pairs. See the `CNT output format table <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/point-stat.html#table-ps-format-info-cnt>`_ in the Point-Stat section of the **MET User's Guide** for a thorough description of the output.
 * Again, confidence intervals are given for each of these statistics as described above.
 
 Next, answer the following questions about these continuous statistics:
@@ -1057,7 +783,7 @@ Edit the **PointStatConfig_tutorial_run2** file as follows:
 
   vi PointStatConfig_tutorial_run2
 
-Set:
+To verify 2-meter temperature and temperature fields between 750hPa and 850hPa, using the thresholds specified, set:
 
 .. code-block:: text
 
@@ -1077,9 +803,7 @@ Set:
    }
    obs = fcst;
 
-to verify 2-meter temperature and temperature fields between 750hPa and 850hPa, using the thresholds specified.
-
-Set:
+To include the Upper Air (UPA) and Surface (SFC) observations in the evaluation, set:
 
 .. code-block:: text
 
@@ -1092,9 +816,7 @@ Set:
    obs_summary = NONE;
    obs_perc_value = 50;
 
-to include the Upper Air (UPA) and Surface (SFC) observations in the evaluation
-
-Set:
+To compute statistics over the NCEP Grid 212 region and over the Eastern and Western United States, as defined by the polylines specified, set:
 
 .. code-block:: text
 
@@ -1106,9 +828,7 @@ Set:
       llpnt = [];
    }
 
-to compute statistics over the NCEP Grid 212 region and over the Eastern and Western United States, as defined by the polylines specified.
-
-Set:
+To interpolate the forecast values to the observation locations using the nearest neighbor method and by computing a distance-weighted average of the forecast values over the 5 by 5 box surrounding the observation location, set:
 
 .. code-block:: text
 
@@ -1127,9 +847,7 @@ Set:
       ];
    }
 
-to indicate that the forecast values should be interpolated to the observation locations using the nearest neighbor method and by computing a distance-weighted average of the forecast values over the 5 by 5 box surrounding the observation location.
-
-Set:
+To switch the SL1L2 and CTS output to **BOTH** and generate the optional ASCII output files for them, set:
 
 .. code-block:: text
 
@@ -1144,24 +862,25 @@ Set:
       sal1l2 = NONE;
       vl1l2  = NONE;
       val1l2 = NONE;
+      vcnt   = NONE;
       pct    = NONE;
       pstd   = NONE;
       pjc    = NONE;
       prc    = NONE;
       ecnt   = NONE;
+      orank  = NONE;
+      rps    = NONE;
       eclv   = BOTH;
       mpr    = BOTH;
+      seeps  = NONE;
+      seeps_mpr = NONE;
    }
 
-to switch the SL1L2 and CTS output to **BOTH** and generate the optional ASCII output files for them.
-
-Set:
+To customize the output file names for this run, set:
 
 .. code-block:: text
 
    output_prefix = "run2";
-
-to customize the output file names for this run.
 
 Let's look at our configuration selections and figure out the number of verification tasks Point-Stat will perform:
 
@@ -1172,7 +891,7 @@ Let's look at our configuration selections and figure out the number of verifica
 
 Multiplying **2 * 2 * 3 * 2 = 24**. So in this example, Point-Stat will accumulate matched forecast/observation pairs into 24 groups. However, some of these groups will result in 0 matched pairs being found. To each non-zero group, the specified threshold(s) will be applied to compute contingency tables.
 
-Can you diagnose **why** some of these verification tasks resulted in zero matched pairs? (*Hint: Reread the tip two pages back!*)
+Can you diagnose **why** some of these verification tasks resulted in zero matched pairs? (*Hint: Reread the* :ref:`verbosity tip <point_stat_verbosity_tip>` *in the Point-Stat Run section!*)
 
 Rerun
 ^^^^^
@@ -1211,7 +930,7 @@ View the output by running:
 
 .. code-block::
 
-  display nam.t00z.awip1236.tm00.20070330_TMPZ2.ps &
+  gv nam.t00z.awip1236.tm00.20070330_TMPZ2.ps &
 
 View the usage for Plot-Data-Plane by running it with no arguments or using the --help option:
 
@@ -1237,12 +956,13 @@ Output
 ^^^^^^
 The format for the CTC, CTS, and CNT line types are the same. However, the numbers will be different as we used a different set of observations for the verification.
 
-Open up the **point_stat_run2_360000L_20070331_120000V_cts.txt** CTS file, and note the following:
+Open up the **point_stat_run2_360000L_20070331_120000V_cts.txt** CTS file:
 
 .. code-block::
 
   vi point_stat_run2_360000L_20070331_120000V_cts.txt
 
+Note the following:
 * The columns prior to **LINE_TYPE** contain header information.
 * The **LINE_TYPE** column indicates that these are **CTS** lines.
 * The remaining columns contain statistics derived from the threshold contingency table counts. See the `point_stat output section <https://metplus.readthedocs.io/projects/met/en/|metplus_branch|/Users_Guide/point-stat.html#point-stat-output>`_ of the MET User's Guide for a thorough description of the output.
@@ -1284,7 +1004,7 @@ Change to the ${METPLUS_TUTORIAL_DIR} directory:
 
   cd ${METPLUS_TUTORIAL_DIR}
 
-Define a unique directory under output that you will use for this use case. In the example below, we'll override **OUTPUT_BASE** to that directory on the command line.
+Open the **PointStat.conf** configuration file:
 
 .. code-block::
 
@@ -1692,7 +1412,11 @@ Copy the PointStat.conf file to the user_config directory.
 
 Edit the file to remove the # character from the beginning of the variables (this uncomments the line) and set the values to BOTH.
 
-Change this line (around line 114):
+.. code-block::
+
+  vi ${METPLUS_TUTORIAL_DIR}/user_config/PointStat_add_linetype.conf
+
+Change this line:
 
 .. admonition:: File Contents
 
@@ -1708,7 +1432,7 @@ to
 
       POINT_STAT_OUTPUT_FLAG_CNT = BOTH
 
-and change this line (around line 119):
+and change this line:
 
 .. admonition:: File Contents
 
@@ -1723,10 +1447,6 @@ to
    .. code-block:: text
 
       POINT_STAT_OUTPUT_FLAG_VCNT = BOTH
-
-.. code-block::
-
-  vi ${METPLUS_TUTORIAL_DIR}/user_config/PointStat_add_linetype.conf
 
 Rerun METplus and use config.OUTPUT_BASE to change the output directory from the command line:
 

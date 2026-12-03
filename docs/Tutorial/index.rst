@@ -70,6 +70,19 @@ of the block) and pasted on the command line, e.g.:
   If you prefer to use a different file editor, feel free to substitute
   it whenever you see **vi**.
 
+.. _tutorial_tips_nowrap:
+
+.. note::
+
+  Many of the ASCII output files in this tutorial contain very long lines,
+  which are much easier to read with line wrapping turned off. In **vi**,
+  type ``:set nowrap`` after opening a file. To make this the default
+  behavior, run the following command once:
+
+  .. code-block:: text
+
+    echo "set nowrap" >> ~/.exrc
+
 .. note::
 
   Instructions in this tutorial use **display** and **gv** to view image
@@ -111,5 +124,4 @@ Please follow the link to the appropriate session:
    Session_8_METplus_Analysis_Tools
    Session_9_Python_Embedding
    Session_10_Subseasonal_to_Seasonal_S2S
-   Session_11_METplus_Cloud
    Tutorial_Survey
