@@ -36,7 +36,6 @@ Please feel free to recommend new training topics on the
    :caption: Training
 
    Tutorial/index
-   Training_Series/index
    Featured_Topics/index
 
 .. toctree::
